@@ -1,8 +1,7 @@
 # 最終化ステータス
 
-- 現在のPhase: B（v1.0.0rc1）前半: 実経路検証・研究シナリオ・性能・データ保護
-- 現在のStage: Phase B 前半完了（2026-11-29）。§28実経路検証・§29シナリオA〜L・§33性能・§34データ保護を実施し docs/rc1-verification.md に記録。進捗 2,277ms→18.5ms で§33目標（2s以下）を達成。pytest 859件/失敗0/skip0、外部セキュリティ164/164、Playwright 25/25。未達: Zotero実機検証、復元失敗ロールバック専用実測、上流状態（NDLページ500・Finna切断・Gallica 403等）は不変。次は Phase B 後半
-- 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
+- 現在のPhase: B（v1.0.0rc1）後半まで完了: セキュリティ最終レビュー・外部MCP・接続文書・パッケージング・文書完成・スクリーンショット
+- 現在のStage: Phase B 後半完了（2026-11-29）。§30セキュリティ最終レビュー（自己レビュー。欠陥3件を修正: XML DTD拒否の統一 xmlsafe、ドット区切り代替IPのSSRF拒否、sanitize_error 遮蔽拡張。新規負例24件）、§31外部MCP点検（構成15/14/5不変、DNSピニング未実装・本番IdPなし・Plus経路未確認・原文送信無効を維持し、外部プロファイルは実験的・本番利用不可と明記）、§32接続文書（公式資料を2026-11-29に再確認、出典URL付き。ChatGPT Plus は公式文書間の不一致により未確認）、§35パッケージング（wheel に libraries.yaml が無くインストール環境でレジストリ解決不能だった欠陥を修正し、クリーンvenvで CLI/doctor/Web/MCP stdio 15 を実測）、§36 OS（Linux実測、Docker は検証VMにランタイム無く本ラウンド実測不可、macOS/Windows は手順のみ・実機未検証と明記）、§37文書完成（新規9文書＋SUPPORT.md/CITATION.cff/.env.example）、§38スクリーンショット9枚（合成データのみ）。pytest 885件/失敗0/skip0、外部セキュリティ164/164、Playwright 25/25。有料API呼び出し0。RCのPR/マージ/タグは未実施（指示により行わない）。記録: docs/rc1-security-review.md、docs/rc1-packaging.md。次は Phase C- 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
 - ブランチ: release/v1.0.0rc1（起点 master 09111b7f7a4df83d62c453a8d277e0374e45ce7a、v1.0.0b12）
 - 完了済み項目:
   - Stage 0 §5.1: 保存済み引用からの admitted 生成を廃止。
@@ -122,7 +121,7 @@
   challenge 1.0000 / b8 Standard 0.7667 / 異言語 0.7500 /
   service Quick 0.5333 / Standard 0.8667）。詳細:
   docs/b12-release-review.md
-- 未完了項目: Phase B、Phase C
+- 未完了項目: Phase C
 - 最終コミット: （本書のコミットで更新。Stage 6 本体は a8e5768）
 - PR: #23 https://github.com/shellingford570/global-library-mcp/pull/23
 - CI: ブランチCIは push により実行（結果は別途確認）
