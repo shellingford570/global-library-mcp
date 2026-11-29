@@ -123,8 +123,8 @@
   service Quick 0.5333 / Standard 0.8667）。詳細:
   docs/b12-release-review.md
 - 未完了項目: Phase B、Phase C
-- 最終コミット: （本書のコミットで更新）
-- PR: 未作成
+- 最終コミット: （本書のコミットで更新。Stage 6 本体は a8e5768）
+- PR: #23 https://github.com/shellingford570/global-library-mcp/pull/23
 - CI: ブランチCIは push により実行（結果は別途確認）
 - 失敗内容: なし
 - 次の作業: Phase B（本Stageでは進まない）
