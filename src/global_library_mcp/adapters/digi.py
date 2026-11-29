@@ -70,6 +70,8 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+
+from global_library_mcp.xmlsafe import parse_xml
 from dataclasses import asdict
 from typing import Any
 from urllib.parse import urlparse
@@ -153,7 +155,7 @@ def _alto_identity(xml_text: str, binding_id: str, page_num: int) -> dict[str, A
         "signals_consistent": True,
     }
     try:
-        root = ET.fromstring(xml_text)
+        root = parse_xml(xml_text)
     except ET.ParseError:
         return signals
     signals["alto_parsed"] = True
@@ -253,7 +255,7 @@ class DigiAdapter(LibraryAdapter):
             return dict(cached)
         body = await self._fetch_oai(binding_id)
         try:
-            root = ET.fromstring(body)
+            root = parse_xml(body)
         except ET.ParseError as exc:
             raise AdapterError(self.library_id, f"malformed OAI XML: {exc}", retryable=False) from exc
         for error in _iter_local(root, "error"):

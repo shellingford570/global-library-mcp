@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
+
+from global_library_mcp.xmlsafe import parse_xml
 from datetime import datetime, timezone
 from typing import Any
 
@@ -49,7 +51,7 @@ class GallicaAdapter(LibraryAdapter):
         if response.status_code == 403:
             raise AdapterError(self.library_id, "Upstream access denied (403; challenge or policy restriction)")
         response.raise_for_status()
-        root = ET.fromstring(response.content)
+        root = parse_xml(response.content)
         ns = {"srw": "http://www.loc.gov/zing/srw/", "dc": "http://purl.org/dc/elements/1.1/"}
         results: list[SearchResult] = []
         for record in root.findall(".//srw:recordData", ns):

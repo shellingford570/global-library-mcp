@@ -43,7 +43,15 @@ def sanitize_error(value: object) -> str:
             return urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
         except ValueError:
             return raw
-    return url_pattern.sub(redact, text)
+    text = url_pattern.sub(redact, text)
+    # rc1 §30: credentials also appear OUTSIDE URLs in upstream /
+    # transport error strings (Authorization headers, key=value
+    # fragments). Redact those shapes too.
+    text = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [redacted]", text)
+    text = re.sub(
+        r"(?i)\b(api[_-]?key|apikey|access[_-]?token|token|password|passwd|secret|authorization)\s*[:=]\s*[^\s,;'\"]+",
+        r"\1=[redacted]", text)
+    return text
 
 
 def _retry_after_seconds(value: str | None) -> float | None:
@@ -725,6 +733,13 @@ def validate_fetch_url(url: str, *, allowed_hosts: set[str] | None = None) -> st
         if not ip.is_global:
             raise refuse(f"IP literal {host} is not a public address")
     else:
+        # rc1 §30: dotted alternate IP encodings (0x7f.0.0.1,
+        # 0177.0.0.1, 127.1) are IP-form hosts that ip_address()
+        # rejects but inet_aton-style resolvers accept - refuse
+        # any host whose labels are ALL numeric/hex forms.
+        labels = host.split(".")
+        if all(_AMBIGUOUS_IP.match(label) or label.isdigit() for label in labels):
+            raise refuse(f"ambiguous host form {host!r}")
         if _AMBIGUOUS_IP.match(host) or ("." not in host and ":" not in host and host != "localhost"):
             raise refuse(f"ambiguous host form {host!r}")
         if host == "localhost" or host.endswith(".localhost"):

@@ -8,6 +8,7 @@ from urllib.parse import quote
 from global_library_mcp.adapters.base import AdapterError, LibraryAdapter
 from global_library_mcp.http import get_json, sanitize_error, get_within_domain
 from global_library_mcp.models import Rights, SearchResult
+from global_library_mcp.xmlsafe import parse_xml
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -259,12 +260,10 @@ class InternetArchiveAdapter(LibraryAdapter):
 
     @staticmethod
     def _parse_djvu_xml(xml_text: str) -> list[str]:
-        import xml.etree.ElementTree as ET
-
         def local(tag: str) -> str:
             return tag.rsplit("}", 1)[-1]
 
-        root = ET.fromstring(xml_text)
+        root = parse_xml(xml_text)
         pages: list[str] = []
         for obj in root.iter():
             if local(obj.tag) != "OBJECT":
