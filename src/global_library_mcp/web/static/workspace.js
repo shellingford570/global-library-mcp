@@ -14,6 +14,14 @@
   section.hidden = false;
   let projectId = localStorage.getItem('glm-ws-project') || '';
   let currentTab = 'documents';
+  // b12 Stage 0 (section 5.4a): research-tab overview cache.
+  // One aggregated request serves the whole tab; the cache
+  // (30 s, per project) plus a single in-flight promise keep
+  // tab switches from re-issuing the five sequential GETs the
+  // tab used before. Any mutation invalidates the cache (see
+  // wsFetch), so saved questions/claims are never hidden by it.
+  let researchCache = { projectId: '', at: 0, data: null };
+  let researchInflight = null;
   let compareSelection = new Set();
 
   function say(message) { status.textContent = message; }
@@ -27,6 +35,7 @@
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(body);
     }
+    if (method !== 'GET') researchCache = { projectId: '', at: 0, data: null };
     const res = await fetch(path, { method, headers, body });
     const text = await res.text();
     let data = null;
@@ -164,28 +173,67 @@
   // are NEVER shown with a green "verified" style; trust and state
   // are always rendered as text, and NLI/semantic scores are never
   // presented as probabilities of correctness.
+  async function fetchResearchOverview(base) {
+    if (researchCache.projectId === projectId && researchCache.data
+        && Date.now() - researchCache.at < 30000) return researchCache.data;
+    if (researchInflight) return researchInflight;
+    researchInflight = (async () => {
+      try {
+        const data = await wsFetch(`${base}/overview`);
+        researchCache = { projectId, at: Date.now(), data };
+        return data;
+      } catch (overviewError) {
+        // Partial display (section 5.4a): if the aggregated
+        // request fails (e.g. a 429), fall back to the
+        // individual endpoints ONE AT A TIME and keep whatever
+        // succeeds - a failed section shows a note instead of
+        // blanking the whole tab.
+        const settle = async (fn) => { try { return await fn(); } catch { return null; } };
+        const progress = await settle(() => wsFetch(`${base}/progress`));
+        const graph = await settle(() => wsFetch(`${base}/graph?limit=50`));
+        const timeline = await settle(() => wsFetch(`${base}/timeline`));
+        const arts = await settle(() => wsFetch(`${base}/artefacts`));
+        const claimsData = await settle(() => wsFetch(`${base}/claims`));
+        return { progress, graph, timeline,
+                 artefacts: arts ? (arts.artefacts || []) : null,
+                 claims: claimsData ? (claimsData.claims || []) : null,
+                 partial: true };
+      } finally {
+        researchInflight = null;
+      }
+    })();
+    return researchInflight;
+  }
+
   async function renderResearch() {
     const base = `/api/workspace/projects/${encodeURIComponent(projectId)}/research`;
-    const progress = await wsFetch(`${base}/progress`);
+    const data = await fetchResearchOverview(base);
+    const unavailable = (label) => panel.appendChild(
+      el('p', `${label}を取得できませんでした（再読み込みで再試行できます）`));
+    const progress = data.progress;
     panel.appendChild(el('h3', '研究の進捗（候補ベース）'));
-    const byKind = progress.b10_artefacts || {};
-    const rows = [
-      ['保存資料', progress.saved_documents],
-      ['保存引用', progress.saved_citations],
-      ['研究質問（サーバー生成）', byKind.b10_research_question || 0],
-      ['主張評価（サーバー生成）', byKind.b10_claim_assessment || 0],
-      ['根拠不足の主張', progress.claims_with_insufficient_evidence],
-      ['矛盾候補', progress.contradiction_candidates],
-      ['未検証の典拠候補', progress.unverified_authority_candidates],
-      ['比較（サーバー生成）', byKind.b10_comparison || 0],
-      ['時系列（サーバー生成）', byKind.b10_timeline || 0],
-      ['レポート（サーバー生成）', byKind.b10_research_report || 0],
-      ['意味検索の記録', byKind.b10_semantic_search || 0],
-      ['未信頼の成果物（手動ノート等）', progress.untrusted_artefacts],
-    ];
-    const table = el('div');
-    rows.forEach(([k, v]) => table.appendChild(el('p', `${k}: ${v}`)));
-    panel.appendChild(table);
+    if (!progress) {
+      unavailable('進捗');
+    } else {
+      const byKind = progress.b10_artefacts || {};
+      const rows = [
+        ['保存資料', progress.saved_documents],
+        ['保存引用', progress.saved_citations],
+        ['研究質問（サーバー生成）', byKind.b10_research_question || 0],
+        ['主張評価（サーバー生成）', byKind.b10_claim_assessment || 0],
+        ['根拠不足の主張', progress.claims_with_insufficient_evidence],
+        ['矛盾候補', progress.contradiction_candidates],
+        ['未検証の典拠候補', progress.unverified_authority_candidates],
+        ['比較（サーバー生成）', byKind.b10_comparison || 0],
+        ['時系列（サーバー生成）', byKind.b10_timeline || 0],
+        ['レポート（サーバー生成）', byKind.b10_research_report || 0],
+        ['意味検索の記録', byKind.b10_semantic_search || 0],
+        ['未信頼の成果物（手動ノート等）', progress.untrusted_artefacts],
+      ];
+      const table = el('div');
+      rows.forEach(([k, v]) => table.appendChild(el('p', `${k}: ${v}`)));
+      panel.appendChild(table);
+    }
 
     const q = document.createElement('input');
     q.type = 'text'; q.placeholder = '研究質問を入力'; q.maxLength = 2000;
@@ -207,17 +255,25 @@
       renderTab();
     }));
 
-    const graph = await wsFetch(`${base}/graph?limit=50`);
+    const graph = data.graph;
     panel.appendChild(el('h3', '根拠グラフ'));
-    panel.appendChild(el('p', `ノード ${graph.node_count}件 / 辺 ${graph.edge_count}件（省略: ノード ${graph.omitted_nodes}件・辺 ${graph.omitted_edges}件）`));
-    graph.edges.slice(0, 50).forEach(e => {
-      panel.appendChild(el('p', `${e.source} —[${e.type} / ${e.state}]→ ${e.target}`));
-    });
+    if (!graph) {
+      unavailable('根拠グラフ');
+    } else {
+      panel.appendChild(el('p', `ノード ${graph.node_count}件 / 辺 ${graph.edge_count}件（省略: ノード ${graph.omitted_nodes}件・辺 ${graph.omitted_edges}件）`));
+      graph.edges.slice(0, 50).forEach(e => {
+        panel.appendChild(el('p', `${e.source} —[${e.type} / ${e.state}]→ ${e.target}`));
+      });
+    }
 
-    const timeline = await wsFetch(`${base}/timeline`);
+    const timeline = data.timeline;
     panel.appendChild(el('h3', '時系列（順序は因果を示しません）'));
-    (timeline.events || []).forEach(e => panel.appendChild(el('p', `${e.year} [${e.date_kind}] ${e.label}`)));
-    if (!(timeline.events || []).length) panel.appendChild(el('p', '日付のある出来事はまだありません。'));
+    if (!timeline) {
+      unavailable('時系列');
+    } else {
+      (timeline.events || []).forEach(e => panel.appendChild(el('p', `${e.year} [${e.date_kind}] ${e.label}`)));
+      if (!(timeline.events || []).length) panel.appendChild(el('p', '日付のある出来事はまだありません。'));
+    }
 
     panel.appendChild(el('h3', '研究レポート'));
     panel.append(button('レポートを生成', async () => {
@@ -243,34 +299,42 @@
       say(`参照を確認しました: 成果物 ${r.artefacts_checked}件 / 壊れた参照 ${r.broken.length}件（原典の再取得はしていません）`);
     }));
 
-    const arts = await wsFetch(`${base}/artefacts`);
+    const arts = data.artefacts;
     panel.appendChild(el('h3', '研究成果物（信頼状態つき）'));
-    (arts.artefacts || []).forEach(a => {
-      panel.appendChild(el('p', `${a.kind} / 信頼: ${a.trust} / ${a.title || ''}`));
-    });
+    if (!arts) {
+      unavailable('研究成果物');
+    } else {
+      arts.forEach(a => {
+        panel.appendChild(el('p', `${a.kind} / 信頼: ${a.trust} / ${a.title || ''}`));
+      });
+    }
 
-    const claimsData = await wsFetch(`${base}/claims`);
+    const claims = data.claims;
     panel.appendChild(el('h3', '主張と根拠評価'));
-    (claimsData.claims || []).forEach(a => {
-      const claim = (a.payload && a.payload.claim) || {};
-      const assessments = (a.payload && a.payload.assessments) || [];
-      const row = el('div');
-      row.appendChild(el('p', `主張: ${claim.original_statement || a.title || ''}（評価 ${assessments.length}件 / 信頼: ${a.trust}）`));
-      assessments.forEach(x => row.appendChild(el('p', `評価: ${x.status}（引用 ${x.citation_id || 'なし'}）`)));
-      const citInput = document.createElement('input');
-      citInput.type = 'text'; citInput.placeholder = '引用ID';
-      row.append(citInput, button('引用を関連付け', async () => {
-        if (!citInput.value.trim()) return;
-        await wsFetch(`${base}/claims/${a.artefact_id}/citations`, { method: 'POST', body: { citation_id: citInput.value.trim() } });
-        say('引用を関連付けました');
-        renderTab();
-      }), button('根拠を評価', async () => {
-        const r = await wsFetch(`${base}/claims/${a.artefact_id}/assess`, { method: 'POST', body: {} });
-        say(`根拠評価: ${(r.assessments || []).map(x => x.status).join(', ') || '根拠なし'}`);
-        renderTab();
-      }));
-      panel.appendChild(row);
-    });
+    if (!claims) {
+      unavailable('主張と根拠評価');
+    } else {
+      claims.forEach(a => {
+        const claim = (a.payload && a.payload.claim) || {};
+        const assessments = (a.payload && a.payload.assessments) || [];
+        const row = el('div');
+        row.appendChild(el('p', `主張: ${claim.original_statement || a.title || ''}（評価 ${assessments.length}件 / 信頼: ${a.trust}）`));
+        assessments.forEach(x => row.appendChild(el('p', `評価: ${x.status}（引用 ${x.citation_id || 'なし'}）`)));
+        const citInput = document.createElement('input');
+        citInput.type = 'text'; citInput.placeholder = '引用ID';
+        row.append(citInput, button('引用を関連付け', async () => {
+          if (!citInput.value.trim()) return;
+          await wsFetch(`${base}/claims/${a.artefact_id}/citations`, { method: 'POST', body: { citation_id: citInput.value.trim() } });
+          say('引用を関連付けました');
+          renderTab();
+        }), button('根拠を評価', async () => {
+          const r = await wsFetch(`${base}/claims/${a.artefact_id}/assess`, { method: 'POST', body: {} });
+          say(`根拠評価: ${(r.assessments || []).map(x => x.status).join(', ') || '根拠なし'}`);
+          renderTab();
+        }));
+        panel.appendChild(row);
+      });
+    }
   }
 
   async function renderDocuments() {

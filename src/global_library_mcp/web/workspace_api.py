@@ -1021,6 +1021,32 @@ class WorkspaceApi:
             from global_library_mcp.workspace.research_artefacts import (
                 list_artefacts, project_research_progress, save_artefact)
             sub = parts[3] if len(parts) > 3 else ""
+            if sub == "overview" and method == "GET":
+                # b12 Stage 0 (section 5.4a): ONE aggregated
+                # request for the whole research tab. The tab
+                # previously issued five sequential GETs
+                # (progress, graph, timeline, artefacts, claims);
+                # under the production per-IP rate limit
+                # (120/min, unchanged) a few tab switches plus
+                # the other tabs' calls could hit 429, and
+                # because the fetches were chained awaits, ONE
+                # failure blanked the entire tab. The individual
+                # endpoints remain for other callers.
+                arts = list_artefacts(store, pid)
+                _events: list = []
+                for _art in arts:
+                    if _art["kind"] in ("b10_timeline", "timeline"):
+                        _events += (_art.get("payload") or {}).get(
+                            "events") or []
+                send({
+                    "progress": project_research_progress(store, pid),
+                    "graph": build_project_graph(store, pid, limit=50),
+                    "timeline": build_timeline(_events),
+                    "artefacts": arts,
+                    "claims": [a for a in arts
+                               if a["kind"].removeprefix("b10_")
+                               == "claim_assessment"]})
+                return
             if sub == "progress" and method == "GET":
                 send(project_research_progress(store, pid))
                 return
