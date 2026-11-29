@@ -1,9 +1,9 @@
 # 最終化ステータス
 
-- 現在のPhase: A（v1.0.0b12）
-- 現在のStage: Stage 6 完了（§26・§50 自己レビュー・回帰・b12リリース）。Phase A 完了、次は Phase B
+- 現在のPhase: B（v1.0.0rc1）前半: 実経路検証・研究シナリオ・性能・データ保護
+- 現在のStage: Phase B 開始（2026-11-29）。release/v1.0.0rc1 ブランチ作成、version 1.0.0rc1。§28実経路検証・§29シナリオA〜L・§33性能・§34データ保護を実施中
 - 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
-- ブランチ: feat/research-agent-b12
+- ブランチ: release/v1.0.0rc1（起点 master 09111b7f7a4df83d62c453a8d277e0374e45ce7a、v1.0.0b12）
 - 完了済み項目:
   - Stage 0 §5.1: 保存済み引用からの admitted 生成を廃止。
     再確認可能な証拠チェーン（サーバー検証状態・抜粋ハッシュ/
