@@ -27,6 +27,10 @@ from typing import Any
 from global_library_mcp.question import ERAS, _kanji_number, normalize_text
 
 _YEAR_RE = re.compile(r"(1[4-9]\d{2}|20\d{2})\s*年")
+# b12 Stage 3 (section 21): bare western years ("in 1890", "1900.")
+# carry no 年 suffix in non-Japanese statements; without this the
+# temporal layer anchored only Japanese-style year mentions.
+_BARE_YEAR_RE = re.compile(r"\b(1[4-9]\d{2}|20\d{2})\b")
 _ERA_YEAR_RE = re.compile(r"(明治|大正|昭和|平成|令和|慶応|江戸)\s*([一二三四五六七八九十百]+|\d+)\s*年")
 _ONSET_CUES = (
     "開業", "営業を開始", "運転を開始", "運行を開始", "放送を開始",
@@ -40,6 +44,10 @@ def sentence_years(sentence_normalised: str) -> list[int]:
     years: list[int] = []
     for match in _YEAR_RE.finditer(sentence_normalised):
         years.append(int(match.group(1)))
+    for match in _BARE_YEAR_RE.finditer(sentence_normalised):
+        y = int(match.group(1))
+        if y not in years:
+            years.append(y)
     for match in _ERA_YEAR_RE.finditer(sentence_normalised):
         era_range = ERAS.get(match.group(1))
         if era_range is None:

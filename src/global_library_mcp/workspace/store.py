@@ -35,7 +35,7 @@ from typing import Any, Iterable
 
 from . import policy as _policy
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # Verification-status vocabulary a genuine database of this
 # application can contain. Restore validation rejects
@@ -297,7 +297,43 @@ CREATE TABLE rights_seq_counter (
 INSERT INTO rights_seq_counter (id, next_seq) VALUES (1, 0);
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(1, _SCHEMA_V1), (2, _SCHEMA_V2), (3, _SCHEMA_V3), (4, _SCHEMA_V4), (5, _SCHEMA_V5), (6, _SCHEMA_V6)]
+_SCHEMA_V7 = """
+CREATE TABLE research_plans (
+    plan_id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+    payload TEXT NOT NULL DEFAULT '{}',
+    approval_state TEXT NOT NULL DEFAULT 'draft',
+    execution_state TEXT NOT NULL DEFAULT 'not_started',
+    stop_reason TEXT,
+    budget_json TEXT NOT NULL DEFAULT '{}',
+    followup_rounds INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_plans_project ON research_plans(project_id);
+CREATE TABLE research_tasks (
+    task_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES research_plans(plan_id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    spec TEXT NOT NULL DEFAULT '{}',
+    depends_on TEXT NOT NULL DEFAULT '[]',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_retries INTEGER NOT NULL DEFAULT 2,
+    result TEXT NOT NULL DEFAULT '{}',
+    error TEXT,
+    checkpoint TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+CREATE INDEX idx_tasks_plan ON research_tasks(plan_id);
+CREATE INDEX idx_tasks_project ON research_tasks(project_id);
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(1, _SCHEMA_V1), (2, _SCHEMA_V2), (3, _SCHEMA_V3), (4, _SCHEMA_V4), (5, _SCHEMA_V5), (6, _SCHEMA_V6), (7, _SCHEMA_V7)]
 
 
 # Categories that RESTRICT excerpt use (b11 final review section
@@ -390,6 +426,20 @@ class WorkspaceStore:
                     self._conn.execute(
                         "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                         (version, now_iso()))
+            # b12 Stage 0 (section 5.3): supporting indexes for
+            # the large-project read paths (rights observations
+            # and verification observations were previously
+            # full-scanned per document / per citation). Created
+            # idempotently on open - an index is not a schema
+            # change, so SCHEMA_VERSION is unchanged.
+            with self._conn:
+                self._conn.executescript(
+                    "CREATE INDEX IF NOT EXISTS idx_rights_doc_seq"
+                    " ON rights_observations(saved_document_id);"
+                    "CREATE INDEX IF NOT EXISTS idx_verif_cit"
+                    " ON verification_observations(citation_id);"
+                    "CREATE INDEX IF NOT EXISTS idx_cit_doc_saved"
+                    " ON saved_citations(saved_document_id, saved_at);")
             if pending and any(v == 2 for v, _ in pending):
                 self._backfill_citation_keys()
             if pending and any(v == 3 for v, _ in pending):
@@ -706,6 +756,12 @@ class WorkspaceStore:
 
     def list_documents(self, project_id: str, *, tag: str | None = None,
                        collection_id: str | None = None) -> list[dict[str, Any]]:
+        # b12 Stage 0 (section 5.3): bulk implementation - one
+        # query for the documents and one for ALL their tags,
+        # instead of a get_document() (row + tags query) per
+        # document (N+1). Output shape is identical to
+        # get_document(): identifiers / rights_snapshot parsed,
+        # tags as a name-sorted list.
         with self._lock:
             sql = "SELECT d.* FROM saved_documents d WHERE d.project_id = ?"
             args: list[Any] = [project_id]
@@ -718,8 +774,50 @@ class WorkspaceStore:
                         " FROM collection_documents WHERE collection_id = ?)")
                 args.append(collection_id)
             sql += " ORDER BY d.saved_at DESC"
-            return [self.get_document(r["saved_document_id"])  # type: ignore[misc]
-                    for r in self._conn.execute(sql, args)]
+            docs = _rows(self._conn.execute(sql, args))
+            if not docs:
+                return docs
+            tags_by_doc: dict[str, list[str]] = {}
+            for tr in self._conn.execute(
+                    "SELECT dt.saved_document_id AS did, t.name AS name"
+                    " FROM document_tags dt JOIN tags t"
+                    " ON t.tag_id = dt.tag_id"
+                    " WHERE dt.saved_document_id IN"
+                    " (SELECT saved_document_id FROM saved_documents"
+                    "  WHERE project_id = ?) ORDER BY t.name",
+                    (project_id,)):
+                tags_by_doc.setdefault(tr["did"], []).append(tr["name"])
+            for doc in docs:
+                doc["identifiers"] = json.loads(doc["identifiers"] or "{}")
+                doc["rights_snapshot"] = json.loads(
+                    doc["rights_snapshot"] or "{}")
+                doc["tags"] = tags_by_doc.get(doc["saved_document_id"], [])
+            return docs
+
+    def list_documents_lite(self, project_id: str) -> list[dict[str, Any]]:
+        """Lightweight document rows (b12 Stage 0 section 5.3):
+        only the identity/title columns the graph and reference
+        checks read - no JSON parsing, no tags, no per-row
+        queries."""
+        with self._lock:
+            return _rows(self._conn.execute(
+                "SELECT saved_document_id, project_id, library_id,"
+                " record_id, title FROM saved_documents"
+                " WHERE project_id = ? ORDER BY saved_at DESC",
+                (project_id,)))
+
+    def list_citations_lite(self, project_id: str) -> list[dict[str, Any]]:
+        """Lightweight citation rows (identity + verification
+        states only) for graph / reference-check bulk reads."""
+        with self._lock:
+            return _rows(self._conn.execute(
+                "SELECT c.citation_id, c.saved_document_id, c.page_id,"
+                " c.citation_key, c.quotation_verification_status,"
+                " c.page_mapping_status FROM saved_citations c"
+                " JOIN saved_documents d"
+                " ON d.saved_document_id = c.saved_document_id"
+                " WHERE d.project_id = ? ORDER BY c.saved_at DESC",
+                (project_id,)))
 
     def delete_document(self, saved_document_id: str) -> bool:
         with self._lock, self._conn:
@@ -852,12 +950,37 @@ class WorkspaceStore:
             return cit
 
     def list_citations(self, project_id: str) -> list[dict[str, Any]]:
+        # b12 Stage 0 (section 5.3): bulk implementation - one
+        # query for the citations and one for ALL their
+        # verification observations, instead of a get_citation()
+        # (row + observations query) per citation (N+1 at
+        # 30,000 citations). Output shape matches get_citation().
         with self._lock:
-            ids = [r["citation_id"] for r in self._conn.execute(
-                "SELECT c.citation_id FROM saved_citations c JOIN saved_documents d"
-                " ON d.saved_document_id = c.saved_document_id WHERE d.project_id = ?"
-                " ORDER BY c.saved_at DESC", (project_id,))]
-            return [self.get_citation(i) for i in ids]  # type: ignore[misc]
+            cits = _rows(self._conn.execute(
+                "SELECT c.* FROM saved_citations c JOIN saved_documents d"
+                " ON d.saved_document_id = c.saved_document_id"
+                " WHERE d.project_id = ? ORDER BY c.saved_at DESC",
+                (project_id,)))
+            if not cits:
+                return cits
+            obs_by_cit: dict[str, list[dict[str, Any]]] = {}
+            for ob in self._conn.execute(
+                    "SELECT * FROM verification_observations"
+                    " WHERE citation_id IN"
+                    " (SELECT c.citation_id FROM saved_citations c"
+                    "  JOIN saved_documents d"
+                    "  ON d.saved_document_id = c.saved_document_id"
+                    "  WHERE d.project_id = ?) ORDER BY observed_at",
+                    (project_id,)):
+                obs_by_cit.setdefault(ob["citation_id"], []).append(dict(ob))
+            for cit in cits:
+                try:
+                    cit["rights_at_save"] = json.loads(
+                        cit["rights_at_save"] or "{}")
+                except (TypeError, json.JSONDecodeError):
+                    pass
+                cit["observations"] = obs_by_cit.get(cit["citation_id"], [])
+            return cits
 
     def delete_citation(self, citation_id: str) -> bool:
         with self._lock, self._conn:
@@ -913,6 +1036,25 @@ class WorkspaceStore:
                 " ORDER BY COALESCE(seq, 0), observed_at, observation_id",
                 (saved_document_id,)))
 
+    @staticmethod
+    def _pick_latest_rights(rows_desc: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """Pick the current observation from rows ordered
+        newest-first (the fail-closed same-timestamp tie-break
+        of latest_rights_observation)."""
+        if not rows_desc:
+            return None
+        top = rows_desc[0]
+        if len(rows_desc) >= 2:
+            other = rows_desc[1]
+            if other["observed_at"] == top["observed_at"] \
+                    and other.get("category") != top.get("category") \
+                    and top.get("trust") != "server_observed":
+                restrictive = _RESTRICTIVE_RIGHTS_CATEGORIES
+                if top.get("category") not in restrictive \
+                        and other.get("category") in restrictive:
+                    return other
+        return top
+
     def latest_rights_observation(self, saved_document_id: str) -> dict[str, Any] | None:
         """The CURRENT rights observation (section 11): the
         greatest monotonic seq wins - insertion order, not the
@@ -928,19 +1070,38 @@ class WorkspaceStore:
                 " ORDER BY COALESCE(seq, 0) DESC, observed_at DESC,"
                 " observation_id DESC LIMIT 2",
                 (saved_document_id,)))
-            if not rows:
-                return None
-            top = rows[0]
-            if len(rows) == 2:
-                other = rows[1]
-                if other["observed_at"] == top["observed_at"] \
-                        and other.get("category") != top.get("category") \
-                        and top.get("trust") != "server_observed":
-                    restrictive = _RESTRICTIVE_RIGHTS_CATEGORIES
-                    if top.get("category") not in restrictive \
-                            and other.get("category") in restrictive:
-                        return other
-            return top
+            return self._pick_latest_rights(rows)
+
+    def latest_rights_observations_bulk(
+            self, saved_document_ids: list[str]) -> dict[str, dict[str, Any] | None]:
+        """Bulk form of latest_rights_observation (b12 Stage 0
+        section 5.3): ONE indexed query for all documents,
+        grouped in memory, with the identical per-document
+        tie-break. Used by the graph / report / snapshot paths,
+        which previously issued one full rights query per
+        document (10,000 queries at the largest scale)."""
+        out: dict[str, dict[str, Any] | None] = {
+            did: None for did in saved_document_ids}
+        if not saved_document_ids:
+            return out
+        with self._lock:
+            grouped: dict[str, list[dict[str, Any]]] = {}
+            for i in range(0, len(saved_document_ids), 5000):
+                chunk = saved_document_ids[i:i + 5000]
+                for row in self._conn.execute(
+                        "SELECT * FROM rights_observations"
+                        " WHERE saved_document_id IN ("
+                        + ", ".join("?" for _ in chunk) + ")"
+                        " ORDER BY COALESCE(seq, 0) DESC,"
+                        " observed_at DESC, observation_id DESC",
+                        tuple(chunk)):
+                    d = dict(row)
+                    bucket = grouped.setdefault(d["saved_document_id"], [])
+                    if len(bucket) < 2:
+                        bucket.append(d)
+            for did, rows in grouped.items():
+                out[did] = self._pick_latest_rights(rows)
+            return out
 
     def update_citation_excerpt(self, citation_id: str, excerpt: str) -> None:
         """Store an excerpt text for an existing citation. Used
@@ -1166,6 +1327,174 @@ class WorkspaceStore:
                         d[key] = {}
             out.append(d)
         return out
+
+    # -- research plans / tasks (b12 Stage 1, sections 7-10) ---------------
+    # Dedicated tables, NOT artefacts and NOT notes: execution
+    # state, approval state and the consumed-budget ledger are
+    # server-managed columns. Callers can edit the plan PAYLOAD
+    # (the researcher's own plan fields) but can never write
+    # execution_state / budget consumption directly - those move
+    # only through the orchestrator's transitions below, so user
+    # input alone cannot fabricate a verified/executed state.
+
+    @staticmethod
+    def _plan_row(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        d = dict(row)
+        for key in ("payload", "budget_json"):
+            try:
+                d[key.replace("_json", "")] = json.loads(d.pop(key) or "{}")
+            except (TypeError, json.JSONDecodeError):
+                d[key.replace("_json", "")] = {}
+        return d
+
+    def create_research_plan(self, project_id: str,
+                             payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            if self.get_project(project_id) is None:
+                raise KeyError(project_id)
+            plan_id = "plan_" + uuid.uuid4().hex[:20]
+            ts = now_iso()
+            approval = payload.get("approval_state") or "draft"
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO research_plans (plan_id, project_id,"
+                    " payload, approval_state, execution_state,"
+                    " budget_json, created_at, updated_at)"
+                    " VALUES (?, ?, ?, ?, 'not_started', '{}', ?, ?)",
+                    (plan_id, project_id, _json(payload), approval, ts, ts))
+            return self.get_research_plan(plan_id)  # type: ignore[return-value]
+
+    def get_research_plan(self, plan_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            return self._plan_row(self._conn.execute(
+                "SELECT * FROM research_plans WHERE plan_id = ?",
+                (plan_id,)).fetchone())
+
+    def list_research_plans(self, project_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return [p for p in (self._plan_row(r) for r in self._conn.execute(
+                "SELECT * FROM research_plans WHERE project_id = ?"
+                " ORDER BY created_at, plan_id", (project_id,))) if p]
+
+    def update_research_plan_payload(self, plan_id: str,
+                                     payload: dict[str, Any]) -> bool:
+        """Researcher edit of plan fields. Refused while running
+        (the orchestrator owns the row then)."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "UPDATE research_plans SET payload = ?,"
+                " approval_state = ?, updated_at = ?"
+                " WHERE plan_id = ? AND execution_state != 'running'",
+                (_json(payload), payload.get("approval_state") or "draft",
+                 now_iso(), plan_id))
+        return cur.rowcount > 0
+
+    def set_plan_execution(self, plan_id: str, *, execution_state: str,
+                           stop_reason: str | None = None,
+                           budget: dict[str, Any] | None = None,
+                           followup_rounds: int | None = None) -> None:
+        """Server-side execution transition (orchestrator only)."""
+        with self._lock, self._conn:
+            sets = ["execution_state = ?", "updated_at = ?"]
+            vals: list[Any] = [execution_state, now_iso()]
+            if stop_reason is not None:
+                sets.append("stop_reason = ?")
+                vals.append(stop_reason)
+            if budget is not None:
+                sets.append("budget_json = ?")
+                vals.append(_json(budget))
+            if followup_rounds is not None:
+                sets.append("followup_rounds = ?")
+                vals.append(followup_rounds)
+            vals.append(plan_id)
+            self._conn.execute(
+                f"UPDATE research_plans SET {', '.join(sets)}"
+                " WHERE plan_id = ?", vals)
+
+    @staticmethod
+    def _task_row(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        d = dict(row)
+        for key in ("spec", "depends_on", "result", "checkpoint"):
+            try:
+                d[key] = json.loads(d.get(key) or ("[]" if key == "depends_on" else "{}"))
+            except (TypeError, json.JSONDecodeError):
+                d[key] = [] if key == "depends_on" else {}
+        return d
+
+    def create_research_task(self, plan_id: str, project_id: str,
+                             kind: str, spec: dict[str, Any],
+                             depends_on: list[str],
+                             max_retries: int = 2) -> dict[str, Any]:
+        task_id = "task_" + uuid.uuid4().hex[:20]
+        ts = now_iso()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO research_tasks (task_id, plan_id,"
+                " project_id, kind, status, spec, depends_on,"
+                " max_retries, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
+                (task_id, plan_id, project_id, kind, _json(spec),
+                 _json(depends_on), max_retries, ts, ts))
+        return self.get_research_task(task_id)  # type: ignore[return-value]
+
+    def get_research_task(self, task_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            return self._task_row(self._conn.execute(
+                "SELECT * FROM research_tasks WHERE task_id = ?",
+                (task_id,)).fetchone())
+
+    def list_research_tasks(self, plan_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return [t for t in (self._task_row(r) for r in self._conn.execute(
+                "SELECT * FROM research_tasks WHERE plan_id = ?"
+                " ORDER BY created_at, task_id", (plan_id,))) if t]
+
+    def update_research_task(self, task_id: str, *, status: str | None = None,
+                             result: dict[str, Any] | None = None,
+                             error: str | None = None,
+                             checkpoint: dict[str, Any] | None = None,
+                             attempts: int | None = None,
+                             started: bool = False,
+                             finished: bool = False) -> None:
+        with self._lock, self._conn:
+            sets = ["updated_at = ?"]
+            vals: list[Any] = [now_iso()]
+            if status is not None:
+                sets.append("status = ?")
+                vals.append(status)
+            if result is not None:
+                sets.append("result = ?")
+                vals.append(_json(result))
+            if error is not None:
+                sets.append("error = ?")
+                vals.append(error)
+            if checkpoint is not None:
+                sets.append("checkpoint = ?")
+                vals.append(_json(checkpoint))
+            if attempts is not None:
+                sets.append("attempts = ?")
+                vals.append(attempts)
+            if started:
+                sets.append("started_at = ?")
+                vals.append(now_iso())
+            if finished:
+                sets.append("finished_at = ?")
+                vals.append(now_iso())
+            vals.append(task_id)
+            self._conn.execute(
+                f"UPDATE research_tasks SET {', '.join(sets)}"
+                " WHERE task_id = ?", vals)
+
+    def set_research_task_deps(self, task_id: str,
+                               depends_on: list[str]) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE research_tasks SET depends_on = ?"
+                " WHERE task_id = ?", (_json(depends_on), task_id))
 
     def save_note(self, project_id: str, content: str, *, title: str = "",
                   saved_document_id: str | None = None,

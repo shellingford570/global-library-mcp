@@ -20,7 +20,13 @@ from global_library_mcp import lexicon as lexicon_mod
 from global_library_mcp.discovery import DiscoveryQueryAnalysis
 from global_library_mcp.question import latin_variants, script_variants
 
-_MODE_CAPS = {"quick": 3, "standard": 8, "deep": 14}
+# b12 Stage 3 (section 20): the Quick cap was raised 3 -> 5 after
+# same-condition re-measurement on two independent fixture sets
+# (b6 service Quick Recall@10 and b8 fixed Quick both improved,
+# b8 negative-set returns unchanged; cap 6 improved recall
+# further but doubled the b8 negative returns, so it was NOT
+# adopted).  See docs/b12-stage3.md for the full comparison.
+_MODE_CAPS = {"quick": 5, "standard": 8, "deep": 14}
 _ALL_LANGS = ("ja", "en", "de", "fr", "fi", "sv", "nl")
 
 # b10 section 9 allocation policies for the concept-translation

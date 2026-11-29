@@ -67,6 +67,10 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:8128
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/glm-ws-ci/pw-research.json npx playwright test tests/e2e/research.spec.js --reporter=list,json
+      - name: Run research-agent Playwright journey (b12 Stage 5 section 24)
+        env:
+          BASE_URL: http://127.0.0.1:8128
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/glm-ws-ci/pw-agent.json npx playwright test tests/e2e/agent.spec.js --reporter=list,json
       - name: Assert ALL mandatory workspace journeys ran (no skips)
         if: always()
         run: |
@@ -88,6 +92,13 @@ jobs:
           assert rstats.get('unexpected', 0) == 0, "research journey failed"
           assert rstats.get('skipped', 0) == 0, "the mandatory research journey skipped"
           assert rstats.get('expected', 0) == 1, "expected the research journey to pass"
+          with open('/tmp/glm-ws-ci/pw-agent.json') as fh:
+              areport = json.load(fh)
+          astats = areport.get('stats', {})
+          print(f"agent journey: passed={astats.get('expected', 0)} skipped={astats.get('skipped', 0)} unexpected={astats.get('unexpected', 0)}")
+          assert astats.get('unexpected', 0) == 0, "agent journey failed"
+          assert astats.get('skipped', 0) == 0, "the mandatory agent journey skipped"
+          assert astats.get('expected', 0) == 1, "expected the agent journey to pass"
           EOF
       - name: Restart persistence check
         env:

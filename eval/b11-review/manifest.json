@@ -1,0 +1,28 @@
+{
+ "package": "blind human-review package",
+ "dataset": "b11-research-validation",
+ "dataset_version": "b11-research-validation (frozen 2026-11-28; review package formalised b12 Stage 3, 2026-11-29)",
+ "dataset_sha256": "5a5b50bf2c01b129fb0637d50f644bc94e8e1e487b304e47869256b0dbc452aa",
+ "case_count": 294,
+ "judgement_vocabulary": [
+  "correct",
+  "partially_correct",
+  "incorrect",
+  "insufficient_evidence",
+  "cannot_judge",
+  "out_of_scope"
+ ],
+ "import_format": "CSV with COLUMNS, or JSON {reviewer_id: {case_id: judgement}}",
+ "import_rules": [
+  "reviewer_id is required",
+  "judgements outside the vocabulary are rejected",
+  "blank judgements are excluded, never counted as reviewed",
+  "conflicting duplicates (same reviewer, same case, different judgement) are rejected; identical duplicates are idempotent"
+ ],
+ "agreement": "b11_agreement.agreement_report: percent agreement + Cohen's kappa (2 reviewers) / Krippendorff's alpha (nominal)",
+ "human_evaluation": {
+  "reviewers": 0,
+  "judgements": 0,
+  "agreement": "unmeasured"
+ }
+}

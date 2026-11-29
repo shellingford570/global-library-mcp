@@ -90,7 +90,9 @@ def test_expansion_historical_kana():
 
 def test_expansion_caps_and_dedupes():
     plan = QueryExpansionEngine().expand(analyze_discovery_query("蒸気機関"), mode="quick")
-    assert len(plan["variants"]) <= 3
+    # b12 Stage 3 (section 20): Quick cap raised 3 -> 5 by
+    # same-condition measurement (docs/b12-stage3.md).
+    assert len(plan["variants"]) <= 5
     texts = [v["text"] for v in plan["variants"]]
     assert len(texts) == len(set(texts))
     assert "蒸気機関" not in texts  # the original is not a variant

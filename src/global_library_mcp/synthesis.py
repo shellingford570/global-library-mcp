@@ -163,10 +163,11 @@ def _snapshot_id(store: Any, project_id: str) -> str:
     docs = store.list_documents(project_id)
     cits = store.list_citations(project_id)
     arts = store.list_artefact_rows(project_id)
+    _bulk = store.latest_rights_observations_bulk(
+        [d["saved_document_id"] for d in docs])
 
     def doc_norm(d: dict[str, Any]) -> Any:
-        latest = store.latest_rights_observation(
-            d["saved_document_id"]) or {}
+        latest = _bulk.get(d["saved_document_id"]) or {}
         return [d["saved_document_id"], d["library_id"],
                 d["record_id"], d.get("title"), d.get("authors"),
                 d.get("year"), d.get("verification_status"),
@@ -192,7 +193,7 @@ def _snapshot_id(store: Any, project_id: str) -> str:
         "arts": sorted(art_norm(a) for a in arts),
         "policies": [EVIDENCE_POLICY_VERSION, RIGHTS_POLICY_VERSION,
                      REPORT_SCHEMA_VERSION],
-        "settings": {"code_version": "1.0.0b11",
+        "settings": {"code_version": "1.0.0b12",
                      "ranking_mode": "not_applicable",
                      "model_id": None},
     }, sort_keys=True, default=str, ensure_ascii=False)
@@ -217,7 +218,7 @@ def _aggregate_state(rows: list[dict[str, Any]]) -> str:
 
 
 def generate_research_report(store: Any, project_id: str, *,
-                             code_version: str = "1.0.0b11",
+                             code_version: str = "1.0.0b12",
                              git_commit: str = "") -> dict[str, Any]:
     """Build a research report (Markdown + JSON) for a project.
 
@@ -331,12 +332,14 @@ def _generate_locked(store: Any, project_id: str, *,
             state = ("revalidation_required"
                      if "citation_revalidation_required" in problems
                      and len(problems) == 1 else "unresolved")
+        from .research import independence_state as _ind_state
         return {"claim_id": a.get("claim_id"), "state": state,
                 "stored_status": a.get("status"),
                 "document_id": a.get("document_id"),
                 "integrity_problems": problems,
                 "independence": (
-                    "confirmed" if (a.get("independence_review") or {}).get("basis")
+                    "confirmed" if _ind_state(a)
+                    == "independently_reviewed_independence"
                     else "unknown")}
 
     def claim_entry(claim: dict[str, Any], art: dict[str, Any]) -> dict[str, Any]:
@@ -464,8 +467,10 @@ def _generate_locked(store: Any, project_id: str, *,
         for r in historical_rows]
     timeline = build_timeline(timeline_events)
     rights_rows = []
+    _bulk_rights = store.latest_rights_observations_bulk(
+        [d["saved_document_id"] for d in docs.values()])
     for d in docs.values():
-        latest = store.latest_rights_observation(d["saved_document_id"])
+        latest = _bulk_rights.get(d["saved_document_id"])
         rights_rows.append({
             "library_id": d["library_id"], "record_id": d["record_id"],
             "rights_trust": (latest or {}).get("trust")

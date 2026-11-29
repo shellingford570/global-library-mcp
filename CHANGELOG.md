@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.0.0b12 — Research Agent & Investigation Orchestration
+
+- Stage 0: admitted state is no longer generated from a saved
+  citation alone (a re-verifiable evidence chain is required);
+  independence requires a registered server-side review
+  (caller assertions stay user_asserted); Evidence Graph /
+  store large-scale rebuild (bulk reads, build budget 20000,
+  scoped builds, cancellation): 10,000 documents / 30,000
+  citations / 1,000 artefacts — graph about 0.34 s, report
+  about 6.9 s, RSS about 190 MB; research-tab aggregation API.
+- Stage 1: local research orchestrator (schema v7 plan/task
+  tables, server-managed execution state and budget ledger,
+  one shared HttpBudget per investigation, mode ceilings,
+  runaway guards, counterevidence, gap analysis with
+  existence="unconfirmed" suggestions, injection screening,
+  integrated report refusing definitive conclusions without
+  candidate support) with plan API and, in Stage 5, agent and
+  settings UI tabs plus a mandatory agent Playwright journey.
+- Stage 2: the specified NLI model was acquired under the
+  stated conditions (hash-verified, local CPU only, never
+  committed) and evaluated on 35 cases: accuracy 0.7714,
+  false-support rate 0.1818. Decision: shadow-only, excluded
+  from the default configuration.
+- Stage 3: GND-verified entity enrichment overlay for the
+  frozen b11 set (persons 27.55% after overlay; frozen dataset
+  untouched); blind review package formalised (human
+  evaluation still 0); Quick variant cap 3 to 5 (service
+  Quick Recall@10 0.4667 to 0.5333; individual case F14
+  regressed 0.333 to 0.0, disclosed); structured-claim
+  extraction measured over 12 fields on 16 synthetic cases.
+- Stage 4-5: library capability table for all 31 registry
+  entries (13 adapters, 8 with some live-verified capability;
+  registration is not full support); minimal upstream recheck
+  (NDL page API still 500, Finna/Gallica 403, Digi
+  unreachable); Zotero real-app verification NOT achieved
+  (official binary cannot load on this VM; format checks only).
+- Stage 6: developer self-review (not an independent human
+  audit), full regression and release. See
+  docs/b12-release-review.md.
+
+
 ## 1.0.0b11 — Research Validation & Knowledge Synthesis (in development)
 
 - Final review fixes: evidence references derive from the

@@ -50,7 +50,23 @@ class InternetArchiveAdapter(LibraryAdapter):
         docs = response.get("docs", []) if isinstance(response, dict) else None
         if not isinstance(docs, list):
             raise ValueError("Internet Archive response schema changed")
-        return [self._result(item) for item in docs if isinstance(item, dict)]
+        # b12 Stage 0 (section 5.4b): the Advanced Search API can
+        # return the same identifier more than once in one
+        # response (multi-file / multi-copy items). The list
+        # layer dedupes by the exact identifier here, at the
+        # source, so no downstream list can show the same IA
+        # record twice; distinct identifiers are never merged.
+        seen: set[str] = set()
+        results: list[SearchResult] = []
+        for item in docs:
+            if not isinstance(item, dict):
+                continue
+            identifier = str(item.get("identifier") or "unknown")
+            if identifier in seen:
+                continue
+            seen.add(identifier)
+            results.append(self._result(item))
+        return results
 
     def _result(self, item: dict[str, Any]) -> SearchResult:
         identifier = str(item.get("identifier") or "unknown")

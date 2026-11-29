@@ -1,5 +1,16 @@
 # b11 NLI Model Selection (sections 23-26)
 
+> **b12 Stage 2 update (2026-11-29):** the acquisition proposed
+> below was APPROVED under the b12 blanket instruction and has
+> been EXECUTED: the 7-file quantized-ONNX set was downloaded
+> individually from the pinned revision, every byte count and
+> SHA-256 / git blob id verified against this document and a
+> fresh HF API read, and placed outside the repo at
+> `~/workspace/glm-models/nli-mdeberta/` (359,318,185 bytes).
+> Implementation and shadow-only evaluation are recorded in
+> `docs/b12-stage2-nli.md`. The model is NOT a default feature:
+> it runs only when `GLM_NLI_MODEL_DIR` is explicitly set.
+
 Facts below were read from the official Hugging Face model API /
 cards on 2026-11-28. **No model was downloaded in b11.**
 

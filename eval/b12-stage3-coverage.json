@@ -1,0 +1,40 @@
+{
+ "dataset": "b11-research-validation + b12-stage3 overlay",
+ "total_cases": 294,
+ "per_kind": {
+  "persons": {
+   "assigned_cases": 81,
+   "assignment_rate": 0.2755,
+   "unassigned_cases": 213
+  },
+  "works": {
+   "assigned_cases": 55,
+   "assignment_rate": 0.1871,
+   "unassigned_cases": 239
+  },
+  "concepts": {
+   "assigned_cases": 16,
+   "assignment_rate": 0.0544,
+   "unassigned_cases": 278
+  },
+  "documents": {
+   "assigned_cases": 18,
+   "assignment_rate": 0.0612,
+   "unassigned_cases": 276
+  },
+  "source_families": {
+   "assigned_cases": 81,
+   "assignment_rate": 0.2755,
+   "unassigned_cases": 213
+  }
+ },
+ "ungroupable_cases": 197,
+ "groupable_cases": 97,
+ "cross_split_entity_overlap_among_assigned": 0,
+ "split_case_counts": {
+  "dev": 79,
+  "fixed": 156,
+  "holdout": 59
+ },
+ "note": "rates are for the frozen b11 set with the Stage 3 overlay applied in memory; the frozen file itself is unchanged"
+}

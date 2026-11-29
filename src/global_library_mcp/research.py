@@ -536,9 +536,19 @@ def structure_claim(statement: str, claim_id: str = "") -> ResearchClaim:
         claim.time = {"years_mentioned": years,
                       "start": min(years), "end": max(years)}
     # Quantity: first bound quantity, kept with its original unit.
+    # b12 Stage 3 (section 21): a calendar quantity (year / month /
+    # day counter) is a TIME mention, not the claim's quantity -
+    # the old first-mention rule made "1890年に…40キロワット"
+    # record quantity=1890年 and lose the power quantity entirely.
+    # Prefer the first non-calendar quantity; when every mention
+    # is calendrical the claim has NO quantity (a year is time,
+    # not a quantity - recording it as one would let the evidence
+    # matcher treat a year match as a quantity match).
     quantities = extract_quantities(statement)
     if quantities:
-        claim.quantity = quantities[0]
+        _non_calendar = [q for q in quantities
+                         if q.get("unit") not in ("年", "月", "日")]
+        claim.quantity = _non_calendar[0] if _non_calendar else None
     # Place: explicit place names only.
     for place in _PLACES:
         if place in statement:
@@ -554,6 +564,47 @@ def structure_claim(statement: str, claim_id: str = "") -> ResearchClaim:
     concepts = lexicon.match_entries(statement, "concepts")
     if concepts:
         claim.subject = concepts[0]["concept_id"]
+    else:
+        # b12 Stage 0 (section 5.4c): surface-form subject
+        # extraction. When no lexicon concept matches, the
+        # subject is the noun phrase the statement itself marks
+        # with the topic/subject particle in the place-anchored
+        # pattern "<place>で<subject>が…" - copied verbatim
+        # from the statement, never inferred. Without that
+        # explicit surface pattern the subject stays empty.
+        _m = re.search(r"で([^、。\s]{1,30}?)が", statement)
+        if _m and "は" not in _m.group(1) and "も" not in _m.group(1):
+            claim.subject = _m.group(1)
+        else:
+            # b12 Stage 3 (section 21): topic-marked subject -
+            # the verbatim span before the topic particle は at
+            # the start of the statement ("発電所は…").  Only a
+            # short leading span with no other particle or time
+            # expression qualifies, so temporal/topic fragments
+            # are not promoted to subjects.
+            # Try every topic-particle position: the span since
+            # the last separator (start / 、/ に / で) before it.
+            for _ha in (i for i, ch in enumerate(statement)
+                        if ch == "は"):
+                _start = max(statement.rfind(sep, 0, _ha)
+                             for sep in ("、", "に", "で")) + 1
+                _span = statement[_start:_ha]
+                if 1 <= len(_span) <= 20 and not any(
+                        p in _span for p in
+                        ("を", "が", "の年", "年", "。", "、", " ")) \
+                        and not any(ch.isdigit() for ch in _span):
+                    claim.subject = _span
+                    break
+    # b12 Stage 3 (section 21): object / predicate from the
+    # accusative surface pattern "<object>を<predicate…>".  Both
+    # spans are copied verbatim; without the explicit を marker
+    # both stay not_extracted (never inferred).
+    _om = re.search(r"(?:^|は|、)([^、。\sは]{1,30}?)を(.{1,40})", statement)
+    if _om and "が" not in _om.group(1):
+        claim.object = _om.group(1)
+        _pred = _om.group(2).strip().rstrip("。")
+        if _pred:
+            claim.predicate = _pred
     claim.qualifiers = [q for q in _QUALIFIERS if q in statement]
     # Predicate/object stay textual: the span after the subject
     # concept's surface, uninterpreted.
@@ -655,7 +706,14 @@ def assess_claim_evidence(claim: ResearchClaim,
         entity_hit = any(
             eid.split(":", 1)[-1] in text_n or eid in text
             for eid in claim.named_entities)
-        if concept_hit or entity_hit:
+        # b12 Stage 0: a surface-form subject (extracted
+        # verbatim from the claim statement, not a concept id)
+        # matches when the same surface form appears in the
+        # evidence text.
+        surface_hit = bool(claim.subject) \
+            and not claim.subject.startswith("concept:") \
+            and normalize_text(claim.subject) in text_n
+        if concept_hit or entity_hit or surface_hit:
             signals.append("subject_or_entity_match")
             score += 2
         # Time agreement: candidate years inside the claim's
@@ -1012,24 +1070,118 @@ _TRIVIAL_INDEPENDENCE_BASES = {
 }
 
 
+# b12 Stage 0 (section 5.2): independence confirmation now
+# requires a review record REGISTERED server-side through
+# register_independence_review() below. A caller-supplied
+# ``independence_review`` dict - however complete its basis /
+# source strings look - is an assertion, never a confirmation:
+# anyone can type a plausible basis. Registration binds the
+# review to ONE exact document (library + record, or document
+# id), records the reviewer identity and a trusted review
+# provenance, and returns an opaque review id; confirmation
+# requires that id to resolve in this registry AND its binding
+# to match the fact being judged AND the fact to not carry a
+# downgraded (imported / restored) trust state.
+_INDEPENDENCE_REVIEWS: dict[str, dict[str, Any]] = {}
+_INDEPENDENCE_REVIEW_LOCK = _threading.Lock()
+TRUSTED_INDEPENDENCE_REVIEW_SOURCES = frozenset({
+    "server_independence_review", "glm_independence_review"})
+_DOWNGRADED_TRUST_STATES = frozenset({
+    "imported_unverified", "restored_unverified", "imported_claim",
+    "restored_claim", "user_asserted", "imported", "restored"})
+
+
+def register_independence_review(*, basis: str, reviewer: str,
+                                 source: str,
+                                 library_id: str | None = None,
+                                 record_id: str | None = None,
+                                 document_id: str | None = None) -> str:
+    """Server-side only: record a dependence investigation and
+    return its opaque review id (``ivr_`` + 128 bits).
+
+    Registration is refused unless the investigation basis is
+    concrete (at least 12 non-trivial characters), a reviewer
+    identity is named, the provenance is a trusted review
+    source, and the review is bound to an exact document -
+    either (library_id, record_id) or a document_id."""
+    basis_s = str(basis or "").strip()
+    reviewer_s = str(reviewer or "").strip()
+    source_s = str(source or "").strip()
+    if len(basis_s) < 12 or basis_s.lower() in _TRIVIAL_INDEPENDENCE_BASES:
+        raise ValueError("independence review requires a concrete "
+                         "dependence-investigation basis (>= 12 chars)")
+    if not reviewer_s:
+        raise ValueError("independence review requires a reviewer identity")
+    if source_s not in TRUSTED_INDEPENDENCE_REVIEW_SOURCES:
+        raise ValueError("independence review source is not a trusted "
+                         "review provenance")
+    if not ((library_id and record_id) or document_id):
+        raise ValueError("independence review must be bound to an exact "
+                         "document ((library_id, record_id) or document_id)")
+    review_id = "ivr_" + _secrets.token_hex(16)
+    with _INDEPENDENCE_REVIEW_LOCK:
+        _INDEPENDENCE_REVIEWS[review_id] = {
+            "review_id": review_id, "basis": basis_s,
+            "reviewer": reviewer_s, "source": source_s,
+            "library_id": library_id, "record_id": record_id,
+            "document_id": document_id,
+            "recorded_at_epoch": _time.time()}
+    return review_id
+
+
+def _review_binding_matches(rec: dict[str, Any],
+                            fact: dict[str, Any]) -> bool:
+    matched = False
+    if rec.get("library_id"):
+        if fact.get("library_id") != rec["library_id"]:
+            return False
+        matched = True
+    if rec.get("record_id"):
+        fact_record = fact.get("record_id")
+        if not fact_record and fact.get("document_id"):
+            fact_record = str(fact["document_id"]).rsplit(":", 1)[-1]
+        if fact_record != rec["record_id"]:
+            return False
+        matched = True
+    if rec.get("document_id"):
+        if fact.get("document_id") != rec["document_id"]:
+            return False
+        matched = True
+    return matched
+
+
+def _fact_trust_downgraded(fact: dict[str, Any]) -> bool:
+    for key in ("trust", "provenance"):
+        if str(fact.get(key) or "") in _DOWNGRADED_TRUST_STATES:
+            return True
+    return False
+
+
 def independence_state(fact: dict[str, Any]) -> str:
     """The independence state of one fact/assessment.
 
-    Confirmation requires an ``independence_review`` record: a
-    concrete dependence-investigation basis (not a trivial
-    string) AND its provenance (``source``: who or what recorded
-    the investigation). Anything the caller merely asserts -
-    ``independence_confirmed`` flags, free-text bases, differing
-    ids - is ``user_asserted_independence`` at best."""
+    Confirmation requires a REGISTERED independence review
+    (see register_independence_review): the fact must carry
+    the registry-issued ``review_id``, the registered binding
+    must match this exact document, and the fact must not be
+    in a downgraded (imported / restored) trust state. Any
+    caller-supplied review dict, flag or free-text basis is
+    ``user_asserted_independence`` at best."""
     if fact.get("dependent_on"):
         return "confirmed_dependent"
     review = fact.get("independence_review")
     if isinstance(review, dict):
-        basis = str(review.get("basis") or "").strip()
-        source = str(review.get("source") or "").strip()
-        if basis and source and len(basis) >= 12 \
-                and basis.lower() not in _TRIVIAL_INDEPENDENCE_BASES:
-            return "independently_reviewed_independence"
+        review_id = review.get("review_id")
+        if review_id:
+            with _INDEPENDENCE_REVIEW_LOCK:
+                rec = _INDEPENDENCE_REVIEWS.get(str(review_id))
+                rec = dict(rec) if rec else None
+            if rec is not None and not _fact_trust_downgraded(fact) \
+                    and _review_binding_matches(rec, fact):
+                return "independently_reviewed_independence"
+            return "user_asserted_independence"
+        if review.get("basis") or review.get("source"):
+            return "user_asserted_independence"
     if fact.get("independence_confirmed") or fact.get("independence_basis"):
         return "user_asserted_independence"
     return "independence_unknown"
@@ -1080,8 +1232,9 @@ def summarize_claim_evidence(assessments: list[dict[str, Any]]) -> dict[str, Any
         "supporting_independence_asserted_count": asserted,
         "supporting_independence_unknown_count": unknown,
         "independence_note": (
-            "independence is confirmed only by a recorded "
-            "independence_review (basis + provenance); asserted or "
+            "independence is confirmed only by a REGISTERED "
+            "independence review (registry-issued review_id bound "
+            "to the exact document); asserted or "
             "unknown-independence sources are not multiple "
             "independent evidence"),
     }

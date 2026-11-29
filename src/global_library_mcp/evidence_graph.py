@@ -63,6 +63,15 @@ STATUS_EDGE_MAP = {
 MAX_GRAPH_NODES = 2000
 MAX_GRAPH_EDGES = 5000
 MAX_DEPTH = 32
+# b12 Stage 0 (section 5.3): build budget. The b11 builder
+# materialised the ENTIRE graph (71,002 nodes at the largest
+# measured scale) before paging out 50. Building now stops at
+# this many nodes: the result reports build_truncated /
+# totals_exact honestly instead of pretending the processed
+# counts are the project's totals. Callers that need only one
+# slice can also pass only_document_ids to build just that
+# scope, or a cancel_event to abort a build in flight.
+MAX_BUILD_NODES = 20000
 _RIGHTS_HIDDEN = {"in_copyright", "rights_reserved", "unknown"}
 
 
@@ -82,17 +91,34 @@ def _label(text: Any, limit: int = 120) -> str:
 
 def build_project_graph(store: Any, project_id: str, *,
                         limit: int = MAX_GRAPH_NODES,
-                        offset: int = 0) -> dict[str, Any]:
+                        offset: int = 0,
+                        only_document_ids: Any = None,
+                        max_build_nodes: int = MAX_BUILD_NODES,
+                        cancel_event: Any = None) -> dict[str, Any]:
     project = store.get_project(project_id)
     if project is None:
         raise KeyError(project_id)
     limit = max(1, min(int(limit), MAX_GRAPH_NODES))
     offset = max(0, int(offset))
+    max_build_nodes = max(100, int(max_build_nodes))
+    scope = set(only_document_ids) if only_document_ids else None
 
     nodes: dict[str, dict[str, Any]] = {}
     edges: list[dict[str, Any]] = []
     seen_edges: set[str] = set()
     unresolved_references = 0
+    build_truncated = False
+    cancelled = False
+
+    def _stop() -> bool:
+        nonlocal build_truncated, cancelled
+        if cancel_event is not None and cancel_event.is_set():
+            cancelled = True
+            return True
+        if len(nodes) >= max_build_nodes:
+            build_truncated = True
+            return True
+        return False
 
     def add_node(kind: str, key: str, label: str, **attrs: Any) -> str:
         nid = _nid(kind, key)
@@ -111,21 +137,34 @@ def build_project_graph(store: Any, project_id: str, *,
                       "target": target, "type": etype, "state": state})
 
     # -- indexes (section 19) -----------------------------------
-    docs = store.list_documents(project_id)
+    # b12 Stage 0 (section 5.3): documents/citations arrive via
+    # the store's bulk list methods (no per-row queries), and
+    # the latest rights category for every document comes from
+    # ONE bulk query instead of one query per document.
+    docs = store.list_documents_lite(project_id)
+    if scope is not None:
+        docs = [d for d in docs
+                if d["saved_document_id"] in scope]
     docs_by_id = {d["saved_document_id"]: d for d in docs}
     docs_by_key = {(d["library_id"], d["record_id"]): d for d in docs}
-    cits = store.list_citations(project_id)
+    cits = store.list_citations_lite(project_id)
+    if scope is not None:
+        cits = [c for c in cits
+                if c["saved_document_id"] in scope]
     cits_by_id = {c["citation_id"]: c for c in cits}
     cits_by_doc: dict[str, list[dict[str, Any]]] = {}
     for cit in cits:
         cits_by_doc.setdefault(cit["saved_document_id"], []).append(cit)
+    _bulk_rights = store.latest_rights_observations_bulk(
+        [d["saved_document_id"] for d in docs])
 
     pid_node = add_node("project", project_id, project.get("name") or "")
 
     # -- documents, pages, citations, sources -------------------
     for doc in docs:
-        latest = store.latest_rights_observation(
-            doc["saved_document_id"])
+        if _stop():
+            break
+        latest = _bulk_rights.get(doc["saved_document_id"])
         rights_cat = latest["category"] if latest else "unobserved"
         dnode = add_node(
             "document", doc["saved_document_id"],
@@ -187,6 +226,8 @@ def build_project_graph(store: Any, project_id: str, *,
             trust=art.get("trust") or "server_generated",
             provenance=art.get("provenance"))
     for art in artefacts:
+        if _stop():
+            break
         payload = art.get("payload") or {}
         if not isinstance(payload, dict):
             payload = {}
@@ -266,6 +307,8 @@ def build_project_graph(store: Any, project_id: str, *,
 
     # -- comparisons: authors, works, concepts (candidates) -----
     for comp in store.list_comparisons(project_id):
+        if _stop():
+            break
         result = comp.get("result") or {}
         cn = add_node("comparison", comp["comparison_id"],
                       comp.get("title") or "")
@@ -288,14 +331,17 @@ def build_project_graph(store: Any, project_id: str, *,
             add_edge(cn, conode, "mentions", "candidate")
 
     # -- depth limit from question nodes (section 19) -----------
+    # b12 Stage 0: deque-based BFS (the b11 list.pop(0) frontier
+    # was O(n) per step over the whole node set).
+    from collections import deque
     adjacency: dict[str, list[str]] = {}
     for e in edges:
         adjacency.setdefault(e["source"], []).append(e["target"])
     roots = [n for n in nodes.values() if n["type"] in ("question", "project")]
     depth: dict[str, int] = {}
-    frontier = [(r["node_id"], 0) for r in roots]
+    frontier = deque((r["node_id"], 0) for r in roots)
     while frontier:
-        nid, d = frontier.pop(0)
+        nid, d = frontier.popleft()
         if nid in depth and depth[nid] <= d:
             continue
         depth[nid] = d
@@ -338,6 +384,11 @@ def build_project_graph(store: Any, project_id: str, *,
         "omitted_nodes": max(0, total_nodes - len(page_nodes)),
         "omitted_edges": omitted_edges,
         "unresolved_references": unresolved_references,
+        "build_truncated": build_truncated,
+        "cancelled": cancelled,
+        "totals_exact": not (build_truncated or cancelled),
+        "build_node_budget": max_build_nodes,
+        "scoped_to_documents": sorted(scope) if scope else None,
         "limit": limit, "offset": offset,
         "max_depth": MAX_DEPTH,
         "node_types": list(NODE_TYPES),

@@ -263,7 +263,9 @@ def test_rights_seq_migration_from_v5(tmp_path):
     conn = sqlite3.connect(path)
     conn.execute("ALTER TABLE rights_observations DROP COLUMN seq")
     conn.execute("DROP TABLE rights_seq_counter")
-    conn.execute("DELETE FROM schema_migrations WHERE version = 6")
+    conn.execute("DROP TABLE research_plans")
+    conn.execute("DROP TABLE research_tasks")
+    conn.execute("DELETE FROM schema_migrations WHERE version IN (6, 7)")
     conn.commit(); conn.close()
     from global_library_mcp.workspace.store import WorkspaceStore
     store2 = WorkspaceStore(path)
@@ -726,19 +728,40 @@ def test_review_import_validation():
 
 def test_assess_claim_citations_verified_path_unit(tmp_path):
     """The verified-citation branch of _assess_claim_citations
-    (frozen gate via registry token) - unit level."""
+    (frozen gate via registry token) - unit level.
+
+    b12 Stage 0 (section 5.1): the citation must carry the
+    complete server-written evidence chain - excerpt hash and
+    offsets, permissive at-save rights, and a full-pass
+    "unchanged" re-verification observation whose ledger
+    confirms page/document identity and the excerpt. Bare
+    status strings no longer reach the gate (see
+    tests/test_b12_stage0.py for the negative cases)."""
+    import hashlib
+
     from global_library_mcp.web.workspace_api import (
         _assess_claim_citations)
     from global_library_mcp.workspace.store import WorkspaceStore
     store = WorkspaceStore(str(tmp_path / "ws.db"))
     pid = store.create_project("P")["project_id"]
-    doc = store.save_document(pid, "ndl", "R1", {
-        "title": "Doc", "verification_status": "verified"})
+    doc = store.save_document(pid, "ndl", "R1", {"title": "Doc"})
+    _text = "明治25年に横浜で発電所が建設された。"
     cit = store.save_citation(doc["saved_document_id"], {
         "page_id": "p1", "citation_key": "ndl:R1:p1",
-        "original_excerpt": "明治25年に横浜で発電所が建設された。",
-        "quotation_verification_status": "verified",
-        "page_mapping_status": "verified"})
+        "original_excerpt": _text,
+        "excerpt_hash": hashlib.sha256(_text.encode()).hexdigest(),
+        "excerpt_start": 0, "excerpt_end": len(_text),
+        "ocr_source": "ndl", "provenance": "system_fetched",
+        "quotation_verification_status": "verified_against_fetched_ocr",
+        "page_mapping_status": "verified",
+        "verified_at": "2026-01-01T00:00:00Z",
+        "rights_at_save": {"statement": "Public domain",
+                           "category": "public_domain"}})
+    store.add_verification_observation(
+        cit["citation_id"], "unchanged",
+        {"checks": {"page_fetch": "ok", "page_identity": True,
+                    "document_identity": True, "excerpt_present": True,
+                    "excerpt_hash_matches": True}})
     claim = {"claim_id": "c1",
              "original_statement": "明治25年に横浜で発電所が建設された。",
              "place": "横浜",

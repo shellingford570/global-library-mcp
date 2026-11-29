@@ -1,5 +1,17 @@
 # b11 NLI Shadow Evaluation (sections 27-30)
 
+> **b12 Stage 2 update (2026-11-29):** a real model
+> (mDeBERTa-v3-base-mnli-xnli, quantized ONNX) is now acquired
+> and implemented as `OnnxNLIBackend`; the shadow design below
+> is unchanged and now also exercised with the real backend.
+> Real-model shadow evaluation over 35 cases (the 14 below plus
+> 21 synthetic additions): accuracy 0.7714, macro F1 0.7497,
+> false-support rate 0.1818 — therefore NLI remains shadow-only
+> and is NOT a default feature. Full record:
+> `docs/b12-stage2-nli.md`, raw data `eval/b12-nli-result.json`.
+> The synthetic proxy result below remains a harness measurement
+> only, exactly as stated.
+
 ## Design
 - `src/global_library_mcp/nli_backend.py` defines
   `LocalNLIBackend`, `UnavailableNLIBackend` (production

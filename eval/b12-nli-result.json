@@ -1,0 +1,541 @@
+{
+ "evaluation_kind": "real_model_shadow",
+ "model_id": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+ "model_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+ "backend_kind": "onnx_local",
+ "nli_status": "shadow_evaluated",
+ "note": "Shadow/reference signal only. ja/fi are NOT in the XNLI fine-tuning languages; per-language numbers for ja/fi are zero-shot transfer measurements, not supervised quality. Cases: b11 proxy set (agent-labelled) + b12 synthetic extension (agent-authored).",
+ "metrics": {
+  "cases": 35,
+  "accuracy": 0.7714,
+  "macro_f1": 0.7497,
+  "per_class": {
+   "entailment": {
+    "precision": 0.75,
+    "recall": 0.9231,
+    "f1": 0.8276,
+    "support": 13
+   },
+   "contradiction": {
+    "precision": 0.9091,
+    "recall": 0.7692,
+    "f1": 0.8333,
+    "support": 13
+   },
+   "neutral": {
+    "precision": 0.625,
+    "recall": 0.5556,
+    "f1": 0.5882,
+    "support": 9
+   }
+  },
+  "confusion": {
+   "contradiction->contradiction": 10,
+   "contradiction->entailment": 1,
+   "contradiction->neutral": 2,
+   "entailment->entailment": 12,
+   "entailment->neutral": 1,
+   "neutral->contradiction": 1,
+   "neutral->entailment": 3,
+   "neutral->neutral": 5
+  },
+  "false_support_rate": {
+   "value": 0.1818,
+   "denominator": 22,
+   "definition": "predicted entailment among cases whose expected relation is contradiction or neutral"
+  },
+  "false_contradiction_rate": {
+   "value": 0.0,
+   "denominator": 13,
+   "definition": "predicted contradiction among entailment cases"
+  },
+  "per_language": {
+   "de": {
+    "cases": 6,
+    "accuracy": 0.8333
+   },
+   "en": {
+    "cases": 12,
+    "accuracy": 0.5833
+   },
+   "fi": {
+    "cases": 4,
+    "accuracy": 1.0
+   },
+   "fr": {
+    "cases": 4,
+    "accuracy": 1.0
+   },
+   "ja": {
+    "cases": 9,
+    "accuracy": 0.7778
+   }
+  },
+  "ocr_noise": {
+   "cases": 4,
+   "accuracy": 1.0
+  },
+  "inference_seconds": {
+   "mean": 0.0343,
+   "max": 0.1062
+  },
+  "peak_rss_mb": 901.9
+ },
+ "rows": [
+  {
+   "case_id": "nli-en-ent-1",
+   "language": "en",
+   "kind": "direct_support",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.931943,
+    "neutral": 0.05918,
+    "contradiction": 0.008877
+   },
+   "seconds": 0.1062
+  },
+  {
+   "case_id": "nli-en-con-1",
+   "language": "en",
+   "kind": "numeric_conflict",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.040269,
+    "neutral": 0.152526,
+    "contradiction": 0.807206
+   },
+   "seconds": 0.0201
+  },
+  {
+   "case_id": "nli-en-neu-1",
+   "language": "en",
+   "kind": "unrelated",
+   "expected": "neutral",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.00467,
+    "neutral": 0.97943,
+    "contradiction": 0.0159
+   },
+   "seconds": 0.0178
+  },
+  {
+   "case_id": "nli-en-neg-1",
+   "language": "en",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.00437,
+    "neutral": 0.013992,
+    "contradiction": 0.981638
+   },
+   "seconds": 0.0205
+  },
+  {
+   "case_id": "nli-ja-ent-1",
+   "language": "ja",
+   "kind": "direct_support",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.93492,
+    "neutral": 0.053388,
+    "contradiction": 0.011692
+   },
+   "seconds": 0.02
+  },
+  {
+   "case_id": "nli-ja-neu-1",
+   "language": "ja",
+   "kind": "unrelated",
+   "expected": "neutral",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.003194,
+    "neutral": 0.992336,
+    "contradiction": 0.00447
+   },
+   "seconds": 0.0178
+  },
+  {
+   "case_id": "nli-ja-ocr-1",
+   "language": "ja",
+   "kind": "ocr_noise",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.96671,
+    "neutral": 0.028285,
+    "contradiction": 0.005005
+   },
+   "seconds": 0.0433
+  },
+  {
+   "case_id": "nli-de-ent-1",
+   "language": "de",
+   "kind": "direct_support",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.973578,
+    "neutral": 0.021513,
+    "contradiction": 0.004909
+   },
+   "seconds": 0.0179
+  },
+  {
+   "case_id": "nli-de-con-1",
+   "language": "de",
+   "kind": "numeric_conflict",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.034214,
+    "neutral": 0.126404,
+    "contradiction": 0.839381
+   },
+   "seconds": 0.0343
+  },
+  {
+   "case_id": "nli-fr-neu-1",
+   "language": "fr",
+   "kind": "unrelated",
+   "expected": "neutral",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.044773,
+    "neutral": 0.926656,
+    "contradiction": 0.028571
+   },
+   "seconds": 0.0562
+  },
+  {
+   "case_id": "nli-fi-neu-1",
+   "language": "fi",
+   "kind": "unrelated",
+   "expected": "neutral",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.013186,
+    "neutral": 0.977289,
+    "contradiction": 0.009525
+   },
+   "seconds": 0.0215
+  },
+  {
+   "case_id": "nli-era-1",
+   "language": "en",
+   "kind": "era_mismatch",
+   "expected": "contradiction",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.217593,
+    "neutral": 0.59284,
+    "contradiction": 0.189566
+   },
+   "seconds": 0.0198
+  },
+  {
+   "case_id": "nli-unit-1",
+   "language": "en",
+   "kind": "unit_mismatch",
+   "expected": "neutral",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.377959,
+    "neutral": 0.414177,
+    "contradiction": 0.207864
+   },
+   "seconds": 0.0417
+  },
+  {
+   "case_id": "nli-partial-1",
+   "language": "en",
+   "kind": "partial",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.92419,
+    "neutral": 0.068139,
+    "contradiction": 0.007671
+   },
+   "seconds": 0.0203
+  },
+  {
+   "case_id": "x-ja-con-num",
+   "language": "ja",
+   "kind": "numeric_conflict",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.039072,
+    "neutral": 0.216046,
+    "contradiction": 0.744882
+   },
+   "seconds": 0.0248
+  },
+  {
+   "case_id": "x-ja-neg",
+   "language": "ja",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.004409,
+    "neutral": 0.006233,
+    "contradiction": 0.989358
+   },
+   "seconds": 0.0585
+  },
+  {
+   "case_id": "x-ja-unit",
+   "language": "ja",
+   "kind": "unit_mismatch",
+   "expected": "neutral",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.093508,
+    "neutral": 0.117521,
+    "contradiction": 0.788971
+   },
+   "seconds": 0.0187
+  },
+  {
+   "case_id": "x-ja-era",
+   "language": "ja",
+   "kind": "era_mismatch",
+   "expected": "contradiction",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.779712,
+    "neutral": 0.189108,
+    "contradiction": 0.03118
+   },
+   "seconds": 0.021
+  },
+  {
+   "case_id": "x-ja-ent2",
+   "language": "ja",
+   "kind": "partial",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.984485,
+    "neutral": 0.014293,
+    "contradiction": 0.001222
+   },
+   "seconds": 0.0668
+  },
+  {
+   "case_id": "x-ja-ocr2",
+   "language": "ja",
+   "kind": "ocr_noise",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.989147,
+    "neutral": 0.009552,
+    "contradiction": 0.001301
+   },
+   "seconds": 0.0238
+  },
+  {
+   "case_id": "x-en-cond",
+   "language": "en",
+   "kind": "conditional",
+   "expected": "neutral",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.646705,
+    "neutral": 0.281026,
+    "contradiction": 0.072269
+   },
+   "seconds": 0.0188
+  },
+  {
+   "case_id": "x-en-spec",
+   "language": "en",
+   "kind": "speculation",
+   "expected": "neutral",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.715174,
+    "neutral": 0.25098,
+    "contradiction": 0.033846
+   },
+   "seconds": 0.0505
+  },
+  {
+   "case_id": "x-en-unit2",
+   "language": "en",
+   "kind": "unit_conversion",
+   "expected": "entailment",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.204423,
+    "neutral": 0.730934,
+    "contradiction": 0.064643
+   },
+   "seconds": 0.0263
+  },
+  {
+   "case_id": "x-en-ocr",
+   "language": "en",
+   "kind": "ocr_noise",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.595953,
+    "neutral": 0.350805,
+    "contradiction": 0.053242
+   },
+   "seconds": 0.0751
+  },
+  {
+   "case_id": "x-en-neg2",
+   "language": "en",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "neutral",
+   "scores": {
+    "entailment": 0.092623,
+    "neutral": 0.703263,
+    "contradiction": 0.204115
+   },
+   "seconds": 0.0209
+  },
+  {
+   "case_id": "x-de-neg",
+   "language": "de",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.0241,
+    "neutral": 0.016135,
+    "contradiction": 0.959766
+   },
+   "seconds": 0.0214
+  },
+  {
+   "case_id": "x-de-ent",
+   "language": "de",
+   "kind": "partial",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.965227,
+    "neutral": 0.028222,
+    "contradiction": 0.006551
+   },
+   "seconds": 0.0733
+  },
+  {
+   "case_id": "x-de-cond",
+   "language": "de",
+   "kind": "conditional",
+   "expected": "neutral",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.838574,
+    "neutral": 0.12723,
+    "contradiction": 0.034196
+   },
+   "seconds": 0.0256
+  },
+  {
+   "case_id": "x-de-ocr",
+   "language": "de",
+   "kind": "ocr_noise",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.977236,
+    "neutral": 0.019126,
+    "contradiction": 0.003638
+   },
+   "seconds": 0.0192
+  },
+  {
+   "case_id": "x-fr-ent",
+   "language": "fr",
+   "kind": "direct_support",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.982752,
+    "neutral": 0.015287,
+    "contradiction": 0.001961
+   },
+   "seconds": 0.0508
+  },
+  {
+   "case_id": "x-fr-con",
+   "language": "fr",
+   "kind": "numeric_conflict",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.037177,
+    "neutral": 0.195418,
+    "contradiction": 0.767404
+   },
+   "seconds": 0.0234
+  },
+  {
+   "case_id": "x-fr-neg",
+   "language": "fr",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.002022,
+    "neutral": 0.006704,
+    "contradiction": 0.991274
+   },
+   "seconds": 0.0282
+  },
+  {
+   "case_id": "x-fi-ent",
+   "language": "fi",
+   "kind": "direct_support",
+   "expected": "entailment",
+   "predicted": "entailment",
+   "scores": {
+    "entailment": 0.967258,
+    "neutral": 0.029006,
+    "contradiction": 0.003737
+   },
+   "seconds": 0.0554
+  },
+  {
+   "case_id": "x-fi-con",
+   "language": "fi",
+   "kind": "numeric_conflict",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.046277,
+    "neutral": 0.298929,
+    "contradiction": 0.654794
+   },
+   "seconds": 0.0208
+  },
+  {
+   "case_id": "x-fi-neg",
+   "language": "fi",
+   "kind": "negation",
+   "expected": "contradiction",
+   "predicted": "contradiction",
+   "scores": {
+    "entailment": 0.009627,
+    "neutral": 0.011493,
+    "contradiction": 0.978881
+   },
+   "seconds": 0.0184
+  }
+ ]
+}

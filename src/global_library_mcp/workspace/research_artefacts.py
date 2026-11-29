@@ -112,7 +112,10 @@ _EVIDENCE_REF = _D({
     "document_identity_state": _STR, "page_identity_state": _STR,
     "rights_state": _STRN},
     ("library_id", "record_id", "page_id", "excerpt_hash"))
-_INDEPENDENCE_REVIEW = _D({"basis": _STR, "source": _STR},
+_INDEPENDENCE_REVIEW = _D({"basis": _STR, "source": _STR,
+                           "review_id": _STR, "reviewer": _STR,
+                           "library_id": _STR, "record_id": _STR,
+                           "document_id": _STR},
                           ("basis", "source"))
 _ASSESSMENT = _D({
     "claim_id": _STR, "status": _STATUS, "library_id": _STR,
@@ -381,10 +384,13 @@ def reference_problems(store: Any, project_id: str,
         by_id = _index["by_id"]
         cits = _index["cits"]
     else:
-        docs = store.list_documents(project_id)
+        # b12 Stage 0 (section 5.3): the checks below read only
+        # identity fields, so the lightweight bulk rows suffice
+        # (previously two full N+1 list calls per save).
+        docs = store.list_documents_lite(project_id)
         by_id = {d["saved_document_id"]: d for d in docs}
         cits = {c["citation_id"]: c
-                for c in store.list_citations(project_id)}
+                for c in store.list_citations_lite(project_id)}
 
     def walk(value: Any, path: str) -> None:
         if isinstance(value, dict):
@@ -504,12 +510,12 @@ def list_artefacts(store: Any, project_id: str) -> list[dict[str, Any]]:
         # and the graph/report layers treat it as unresolved.
         if isinstance(payload, dict) and payload:
             if _ref_index is None:
-                _docs = store.list_documents(project_id)
+                _docs = store.list_documents_lite(project_id)
                 _ref_index = {
                     "docs": _docs,
                     "by_id": {d["saved_document_id"]: d for d in _docs},
                     "cits": {c["citation_id"]: c
-                             for c in store.list_citations(project_id)}}
+                             for c in store.list_citations_lite(project_id)}}
             problems = reference_problems(store, project_id, payload,
                                           _index=_ref_index)
             entry["reference_integrity"] = "ok" if not problems else "broken"
