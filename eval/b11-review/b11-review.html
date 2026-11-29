@@ -2,7 +2,9 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>b11 blind review (local only)</title></head>
 <body><h1>b11 人手レビュー（ブラインド・ローカル専用）</h1>
+<p>データセット版: b11-research-validation (frozen 2026-11-28; review package formalised b12 Stage 3, 2026-11-29)</p>
 <p>期待ラベルは含まれていません。空欄の判定はレビュー済みとして数えられません。</p>
+<label>レビュー者ID（必須） <input id="rid" type="text"></label>
 <div id="app"></div>
 <button id="dl">判定をJSONでダウンロード</button>
 <script>
@@ -21,7 +23,13 @@ ROWS.forEach(r => {
   d.appendChild(sel); app.appendChild(d);
 });
 document.getElementById('dl').onclick = () => {
-  const blob = new Blob([JSON.stringify(state, null, 1)],
+  const rid = document.getElementById('rid').value.trim();
+  if (!rid) { alert('レビュー者IDを入力してください'); return; }
+  const filled = {};
+  Object.keys(state).forEach(k => { if (state[k]) filled[k] = state[k]; });
+  const out = {};
+  out[rid] = filled;
+  const blob = new Blob([JSON.stringify(out, null, 1)],
     {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'b11-review.json';
