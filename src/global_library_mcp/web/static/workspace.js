@@ -165,7 +165,8 @@
     if (!projectId) { panel.appendChild(el('p', 'プロジェクトを作成すると、資料・引用・ノートを保存できます。')); return; }
     ({ documents: renderDocuments, citations: renderCitations, notes: renderNotes,
        comparisons: renderComparisons, history: renderHistory, cite: renderCiteForm,
-       export: renderExport, research: renderResearch }[currentTab] || renderDocuments)();
+       export: renderExport, research: renderResearch, agent: renderAgent,
+       settings: renderSettings }[currentTab] || renderDocuments)();
   }
 
   // ---- b11 research validation tab (sections 49-54) --------------------
@@ -335,6 +336,133 @@
         panel.appendChild(row);
       });
     }
+  }
+
+  // ---- b12 Stage 5 (section 24): research agent tab ----------------
+  // Connects to the Stage 1 plan API. Execution is synchronous on
+  // the server; states and budgets are server-managed and shown
+  // verbatim - a plan that has not run is never shown as complete,
+  // and no score is presented as a probability of correctness.
+  async function renderAgent() {
+    const base = `/api/workspace/projects/${encodeURIComponent(projectId)}/research/plans`;
+    panel.appendChild(el('h3', '研究エージェント'));
+    panel.appendChild(el('p', '研究計画を作成し、承認した計画だけを実行します。実行状態と予算消費はサーバーが管理します。'));
+    const q = document.createElement('input');
+    q.type = 'text'; q.placeholder = '研究質問を入力（エージェント）'; q.maxLength = 2000;
+    const mode = document.createElement('select');
+    [['quick', 'Quick（書誌検索のみ）'], ['standard', 'Standard'], ['deep', 'Deep（反証探索つき）']]
+      .forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; mode.appendChild(o); });
+    mode.value = 'quick';
+    const libs = document.createElement('input');
+    libs.type = 'text'; libs.placeholder = '対象図書館（カンマ区切り）';
+    const subs = document.createElement('input');
+    subs.type = 'text'; subs.placeholder = 'サブ質問（カンマ区切り）';
+    const approval = document.createElement('select');
+    [['approved', '承認済みとして作成'], ['draft', '下書きとして作成']]
+      .forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; approval.appendChild(o); });
+    panel.append(q, mode, libs, subs, approval, button('計画を作成', async () => {
+      if (!q.value.trim()) return;
+      const split = (s) => s.split(',').map(x => x.trim()).filter(Boolean);
+      try {
+        await wsFetch(base, { method: 'POST', body: {
+          research_question: q.value.trim(), mode: mode.value,
+          target_libraries: split(libs.value), subquestions: split(subs.value),
+          approval_state: approval.value } });
+        say('計画を作成しました');
+        renderTab();
+      } catch (e) { say(`計画を作成できませんでした: ${e.message}`); }
+    }));
+    let data;
+    try { data = await wsFetch(base); } catch (e) {
+      panel.appendChild(el('p', `計画一覧を取得できませんでした: ${e.message}`));
+      return;
+    }
+    const plans = data.plans || [];
+    if (!plans.length) panel.appendChild(el('p', '計画はまだありません。'));
+    plans.forEach(p => {
+      const row = el('div');
+      const consumed = p.budget_consumed || {};
+      row.appendChild(el('p', `計画: ${p.research_question || ''} / モード: ${p.mode} / 承認: ${p.approval_state} / 実行状態: ${p.execution_state || '未実行'} / 消費リクエスト: ${consumed.requests ?? 0} / 残り予算（上限）: ${p.budget_limits ? p.budget_limits.http_max_requests : '未確認'} / 追加調査: ${p.followup_rounds || 0}回`));
+      const detail = el('div');
+      row.append(
+        button('状態を表示', async () => {
+          const d = await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}`);
+          detail.innerHTML = '';
+          detail.appendChild(el('p', `実行状態: ${d.plan.execution_state || '未実行'} / タスク ${d.tasks.length}件`));
+          d.tasks.forEach(t => detail.appendChild(el('p', `タスク: ${t.kind} / 状態: ${t.status}${t.error ? ` / エラー: ${t.error}` : ''}`)));
+        }),
+        button('実行', async () => {
+          say('実行中…');
+          try {
+            await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}/execute`, { method: 'POST', body: {} });
+            const d = await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}`);
+            say(`実行しました: 状態 ${d.plan.execution_state} / タスク ${d.tasks.length}件`);
+          } catch (e) { say(`実行できませんでした: ${e.message}`); }
+          renderTab();
+        }),
+        button('停止', async () => {
+          const r = await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}/stop`, { method: 'POST', body: {} });
+          say(r.stop_requested ? '停止を要求しました' : `停止対象ではありません（状態: ${r.execution_state || '未実行'}）`);
+          renderTab();
+        }),
+        button('再開', async () => {
+          say('再開中…');
+          try {
+            await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}/resume`, { method: 'POST', body: {} });
+            const d = await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}`);
+            say(`再開しました: 状態 ${d.plan.execution_state} / タスク ${d.tasks.length}件`);
+          } catch (e) { say(`再開できませんでした: ${e.message}`); }
+          renderTab();
+        }),
+        button('統合レポートを表示', async () => {
+          const rep = await wsFetch(`${base}/${encodeURIComponent(p.plan_id)}/report`);
+          detail.innerHTML = '';
+          detail.appendChild(el('h4', '統合レポート'));
+          detail.appendChild(el('p', `結論: ${rep.conclusion || '未確認'}`));
+          detail.appendChild(el('p', `発見資料: ${(rep.discovered || []).length}件 / 失敗: ${(rep.failed_libraries || []).length}件 / 未解決: ${(rep.unresolved || []).length}件`));
+          detail.appendChild(el('pre', JSON.stringify(rep, null, 1)));
+        }),
+      );
+      row.appendChild(detail);
+      panel.appendChild(row);
+    });
+  }
+
+  // ---- b12 Stage 5 (section 24): settings tab ----------------------
+  // Local display preferences only (this browser, localStorage).
+  // Server-side facts (data location) are read from the workspace
+  // status endpoint and shown verbatim; nothing here changes
+  // server policy, budgets or admission gates.
+  async function renderSettings() {
+    panel.appendChild(el('h3', '設定'));
+    let st = null;
+    try { st = await wsFetch('/api/workspace/status'); } catch { /* shown as 未確認 below */ }
+    panel.appendChild(el('p', `データ保存場所: ${st && st.db_path ? st.db_path : '未確認'}`));
+    panel.appendChild(el('p', 'プライバシー: 検索履歴は「検索履歴を保存」を有効にした場合のみ保存されます。研究データはこのワークスペースのSQLiteにのみ保存され、外部AIへは送信されません。'));
+    panel.appendChild(el('p', 'モデル: AI回答は既定で無効（実験機能）。NLIは shadow 限定で既定では使われません。スコアは正しさの確率ではありません。'));
+    const modeSel = document.createElement('select');
+    [['quick', '簡易'], ['standard', '標準'], ['deep', '詳細']].forEach(([v, label]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = label; modeSel.appendChild(o);
+    });
+    modeSel.value = localStorage.getItem('glm-settings-mode') || 'standard';
+    modeSel.addEventListener('change', () => {
+      localStorage.setItem('glm-settings-mode', modeSel.value);
+      say(`検索方式の既定を保存しました: ${modeSel.value}`);
+    });
+    const modeRow = el('div');
+    modeRow.append(el('span', '検索方式（このブラウザの表示既定）: '), modeSel);
+    panel.appendChild(modeRow);
+    const budgetRow = el('div');
+    const budget = document.createElement('input');
+    budget.type = 'number'; budget.min = '1'; budget.max = '80';
+    budget.value = localStorage.getItem('glm-settings-budget') || '';
+    budget.placeholder = '予算の上限リクエスト数（任意・下げる場合のみ）';
+    budgetRow.append(budget, button('予算設定を保存', () => {
+      localStorage.setItem('glm-settings-budget', budget.value);
+      say('予算設定を保存しました（サーバーの上限を超える設定は計画作成時に拒否されます）');
+    }));
+    panel.appendChild(budgetRow);
+    panel.appendChild(el('p', '利用機関: 検索画面の機関チェックボックスが対象です。能力の詳細は docs/library-capabilities.md（能力表）を参照してください。登録機関すべてが完全対応ではありません。'));
   }
 
   async function renderDocuments() {

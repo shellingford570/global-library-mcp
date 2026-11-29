@@ -137,7 +137,7 @@ libraries:
     rate_limits: unknown
     existing_mcp: unknown
     implementation_status: implemented
-    capability_status: {catalog_search: authentication_required, document_by_id: authentication_required, in_document_search: unsupported, page_ocr: unknown, original_image: unknown, iiif: unknown, page_mapping: unknown, rights: unknown}
+    capability_status: {catalog_search: authentication_required, document_by_id: authentication_required, in_document_search: unsupported}
     verification: "adapter implemented; live search not attempted without key: EUROPEANA_API_KEY is required (free key); awaiting credentials as of 2026-11-22"
     last_verified: "2026-11-22"
   - id: ddb
@@ -154,7 +154,7 @@ libraries:
     rate_limits: unknown
     existing_mcp: unknown
     implementation_status: implemented
-    capability_status: {catalog_search: live_catalog_verified, document_by_id: unknown, in_document_search: unsupported, page_ocr: unknown, original_image: unknown, iiif: unknown, page_mapping: unknown, rights: unknown}
+    capability_status: {catalog_search: live_catalog_verified, in_document_search: unsupported}
     verification: "adapter implemented; live search verified 2026-11-22 (3 results for 'Berlin' without an API key on the used endpoint)"
     last_verified: "2026-11-22"
   - id: bsb
@@ -207,7 +207,7 @@ libraries:
     rate_limits: unknown
     existing_mcp: [https://github.com/raphink/newspapers-mcp]
     implementation_status: implemented
-    capability_status: {catalog_search: implemented, document_by_id: implemented, in_document_search: unsupported, page_ocr: implemented, original_image: implemented, iiif: implemented, page_mapping: implemented, rights: unknown}
+    capability_status: {catalog_search: implemented, document_by_id: implemented, in_document_search: unsupported, page_ocr: implemented, original_image: implemented, iiif: implemented, page_mapping: implemented}
     verification: "search adapter implemented; live check 2026-11-22 was denied by the upstream (HTTP 403, challenge or policy restriction) from this network, so live search is not verified here; specs (SRU/IIIF/ALTO) reviewed. Phase 3: page-level methods implemented and unit-tested (get_page_text via the official per-page texteBrut view, get_document and verify_original via the IIIF manifest/image service); a live probe on 2026-11-22 still returned upstream 403, so page methods are NOT live-verified. In-document search has no official Gallica API and stays unsupported."
     last_verified: "2026-11-22"
   - id: bl

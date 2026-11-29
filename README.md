@@ -23,6 +23,8 @@ Status labels: **verified** = exercised live end-to-end;
 network; **research** = registry record only, no adapter.
 Per-library detail lives in [libraries.yaml](libraries.yaml)
 and [docs/implementation-status.md](docs/implementation-status.md).
+The full 31-entry capability table (registered is not the same
+as fully supported) is [docs/library-capabilities.md](docs/library-capabilities.md).
 
 | Library | Status | Search | Page OCR | Original images |
 |---|---|---|---|---|

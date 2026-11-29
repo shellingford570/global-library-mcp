@@ -1,6 +1,24 @@
 # Implementation status
 
-Last updated: 2026-11-28 (branch `feat/research-validation-b11`, b11 final review applied).
+Last updated: 2026-11-29 (branch `feat/research-agent-b12`, b12 Stage 4-5 applied).
+
+## b12 Stage 4-5 addendum (2026-11-29)
+
+- Library capability table for all 31 registry entries:
+  docs/library-capabilities.md (+ .json), generated from
+  libraries.yaml by eval/generate_library_capabilities.py;
+  13 implemented, 8 with some live-verified capability;
+  registration is not full support.
+- Minimal upstream recheck (2026-11-29): NDL page API still
+  HTTP 500, Finna 403, Gallica 403, Digi unreachable,
+  KB :image 404, lobid GND 200. See docs/b12-stage4-5.md.
+- Research UI completed: agent tab (Stage 1 plan API) and
+  settings tab added; mandatory agent Playwright journey
+  in CI. Search 17 / workspace 6 / research 1 / agent 1.
+- Zotero: real-app verification NOT done - the official
+  7.0.11 binary cannot load on this VM (missing libXtst;
+  installing needs admin rights, out of scope). Format
+  checks 13/13 only. Evidence in docs/b12-stage4-5.md.
 Labels: **implemented** = code exists; **verified** = exercised against the real
 service or a full local test; **not implemented** = absent by design or pending.
 

@@ -25,7 +25,7 @@
 | kr-nlk | KR | 調査のみ | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | なし | ― | ― | libraries.yaml（調査記録） |
 | tw-ncl | TW | 調査のみ | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | なし | ― | ― | libraries.yaml（調査記録） |
 | sg-nlb | SG | 調査のみ | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | なし | ― | ― | libraries.yaml（調査記録） |
-| europeana | EU | 実装済み | 認証待ち | 認証待ち | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | なし | ― | はい | src/global_library_mcp/adapters/aggregators.py |
+| europeana | EU | 実装済み | 認証待ち | 認証待ち | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | なし | はい | はい | src/global_library_mcp/adapters/aggregators.py |
 | ddb | DE | 実装済み | 実地検証済み | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | 未確認 | あり | ― | ― | src/global_library_mcp/adapters/aggregators.py |
 | bsb | DE | 実装済み | 非対応 | 実地検証済み | 実地検証済み | 実地検証済み | 実地検証済み | 実地検証済み | 可能（実地取得ページから作成） | 実地検証済み | あり | ― | ― | src/global_library_mcp/adapters/bsb.py |
 | e-rara | CH | 実装済み | 非対応 | 実地検証済み | 非対応 | 非対応 | 非対応 | 非対応 | 未確認 | 実装済み（実地未検証） | あり | ― | ― | src/global_library_mcp/adapters/erara.py |

@@ -191,7 +191,7 @@
    "original_fetch": "未確認",
    "citation_generation": "未確認",
    "live_verified": false,
-   "fixture_only": false,
+   "fixture_only": true,
    "authentication_waiting": true,
    "source": "src/global_library_mcp/adapters/aggregators.py",
    "verification_note": "adapter implemented; live search not attempted without key: EUROPEANA_API_KEY is required (free key); awaiting credentials as of 2026-11-22",
