@@ -88,12 +88,20 @@ def test_claim_structuring_extraction_states():
 
 
 def test_claim_evidence_summary_independence_wording():
+    # b12 Stage 0 (section 5.2): confirmation requires a
+    # REGISTERED independence review bound to the document.
+    from global_library_mcp.research import register_independence_review
+    _rid = register_independence_review(
+        basis="distinct provenance chains documented",
+        reviewer="provenance-check",
+        source="server_independence_review", document_id="b")
     s = summarize_claim_evidence([
         {"status": "supported_candidate", "document_id": "a"},
         {"status": "supported_candidate", "document_id": "b",
          "independence_review": {
              "basis": "distinct provenance chains documented",
-             "source": "reviewer:provenance-check"}},
+             "source": "server_independence_review",
+             "review_id": _rid}},
         {"status": "contradiction_candidate", "document_id": "c"},
         {"status": "insufficient_evidence", "document_id": "d"}])
     assert s["supporting_candidates"] == 2

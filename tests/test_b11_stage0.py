@@ -241,12 +241,31 @@ def test_independence_requires_basis():
     assert out["independently_confirmed_source_count"] == 0
     assert out["independence_user_asserted_count"] == 2
     assert out["independence_unknown_count"] == 2
-    reviewed = compare_facts([
+    # b12 Stage 0 (section 5.2): a caller-typed review dict no
+    # longer confirms - confirmation requires a REGISTERED
+    # review (registry-issued review_id bound to the document).
+    fabricated = compare_facts([
         {**_ID, "value": 100, "unit": "kW", "document_id": "a:1",
          "independence_review": {
              "basis": "distinct primary sources verified against "
                       "publisher records",
              "source": "reviewer:provenance-check-2026-11-28"}}])
+    assert fabricated["independently_confirmed_source_count"] == 0
+    from global_library_mcp.research import register_independence_review
+    _rid = register_independence_review(
+        basis="distinct primary sources verified against "
+              "publisher records",
+        reviewer="provenance-check-2026-11-28",
+        source="server_independence_review",
+        library_id="a", record_id="1", document_id="a:1")
+    reviewed = compare_facts([
+        {**_ID, "value": 100, "unit": "kW", "document_id": "a:1",
+         "library_id": "a", "record_id": "1",
+         "independence_review": {
+             "basis": "distinct primary sources verified against "
+                      "publisher records",
+             "source": "server_independence_review",
+             "review_id": _rid}}])
     assert reviewed["independently_confirmed_source_count"] == 1
 
 

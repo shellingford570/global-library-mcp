@@ -76,17 +76,56 @@ _PAGE_SNAPSHOT_KEYS = (
 )
 
 
+# b12 Stage 0 (section 5.1): quotation states a server-side
+# save can actually carry. The b11 code compared against the
+# bare string "verified", which the real save path never
+# writes (it writes "verified_against_fetched_ocr"; a full
+# re-verification rewrites it to "unchanged") - while a row
+# hand-built with the bare string sailed through.
+_SAVED_CITATION_VERIFIED_STATES = frozenset({
+    "verified", "verified_against_fetched_ocr", "unchanged"})
+# Rights categories under which a stored excerpt may be used
+# as evidence (mirrors the store's permissive set).
+_EVIDENCE_PERMISSIVE_RIGHTS = frozenset({
+    "public_domain", "cc_by", "cc_by_sa", "cc_by_nc",
+    "cc_by_nc_sa", "cc0"})
+
+
 def _assess_claim_citations(store: Any, project_id: str,
                             claim: dict[str, Any],
                             citation_ids: list[str]) -> list[dict[str, Any]]:
     """Assess a claim against SAVED citations (b11 final review
-    sections 28-30). No caller-supplied trust flag exists: a
-    citation grounds an assessment only through the frozen
-    admission path - its excerpt is registered with identity
-    states taken from the citation's and document's CURRENT
-    verification states, and the existing assessor decides.
-    Anything short of that stays evidence_reference_only /
-    unresolved, never a support candidate."""
+    sections 28-30; b12 Stage 0 section 5.1).
+
+    A saved citation's stored status strings NEVER by themselves
+    generate an admission. Page-correspondence verification at
+    save time and admission of the excerpt as evidence for THIS
+    research question are different things: admission is granted
+    only when every condition below is ACTUALLY re-checked
+    against current store state -
+
+    - quotation + page-mapping states are the server-written
+      verified states, provenance is server-fetched, and a
+      server verification timestamp exists;
+    - the stored excerpt hash equals the hash of the stored
+      excerpt text, and the stored offsets are present and
+      consistent with the excerpt length;
+    - the LATEST server verification observation for the
+      citation is a full-pass "unchanged" record whose check
+      ledger confirms page identity, document identity, excerpt
+      presence and excerpt hash - the document/page identity
+      states registered for admission are DERIVED from that
+      ledger, never asserted here;
+    - the document's rights trust is server-observed and the
+      CURRENT rights category (latest observation, else the
+      at-save category) permits excerpt use.
+
+    Anything short of that is evidence_reference_only, or
+    revalidation_required when a re-check (re-verification /
+    rights re-observation) is what is missing - never admitted.
+    """
+    import hashlib as _hl
+    import json as _json
     from dataclasses import fields as _dc_fields
 
     from global_library_mcp.research import (
@@ -119,32 +158,106 @@ def _assess_claim_citations(store: Any, project_id: str,
                      "record_id": doc["record_id"],
                      "saved_document_id": doc["saved_document_id"],
                      "page_id": cit.get("page_id")})
-        verified = (
-            cit.get("quotation_verification_status") == "verified"
-            and cit.get("page_mapping_status") == "verified")
         excerpt = cit.get("original_excerpt") or ""
-        if not verified:
-            out.append({**base, "status": "evidence_reference_only",
-                        "reason": "citation_not_fully_verified"})
-            continue
+        blockers: list[str] = []
+        revalidation = False
+        if cit.get("quotation_verification_status") \
+                not in _SAVED_CITATION_VERIFIED_STATES \
+                or cit.get("page_mapping_status") != "verified":
+            blockers.append("citation_not_fully_verified")
+        if cit.get("provenance") != "system_fetched":
+            blockers.append("citation_provenance_not_server_fetched")
+        if not cit.get("verified_at"):
+            blockers.append("citation_has_no_server_verification_time")
         if not excerpt:
-            out.append({**base, "status": "evidence_reference_only",
-                        "reason": "no_excerpt_text_available"})
-            continue
+            blockers.append("no_excerpt_text_available")
+        else:
+            if not cit.get("excerpt_hash") or cit["excerpt_hash"] != \
+                    _hl.sha256(excerpt.encode("utf-8")).hexdigest():
+                blockers.append("excerpt_hash_unverifiable")
+                revalidation = True
+            _start, _end = cit.get("excerpt_start"), cit.get("excerpt_end")
+            if not isinstance(_start, int) or not isinstance(_end, int) \
+                    or _start < 0 or _end - _start != len(excerpt):
+                blockers.append("excerpt_offsets_unverifiable")
+                revalidation = True
+        if not cit.get("ocr_source"):
+            blockers.append("ocr_source_unrecorded")
+        # Latest server verification observation: only a
+        # full-pass "unchanged" ledger re-confirms identity.
+        observations = cit.get("observations") or []
+        latest_obs = observations[-1] if observations else None
+        checks: dict[str, Any] = {}
+        if latest_obs is None:
+            blockers.append("no_server_reverification_recorded")
+            revalidation = True
+        else:
+            if latest_obs.get("status") != "unchanged":
+                blockers.append(
+                    "latest_verification_observation_"
+                    + str(latest_obs.get("status") or "unknown"))
+                revalidation = True
+            detail = latest_obs.get("detail")
+            if isinstance(detail, str):
+                try:
+                    detail = _json.loads(detail)
+                except ValueError:
+                    detail = {}
+            checks = (detail or {}).get("checks") or {}
+            if checks.get("page_identity") is not True:
+                blockers.append("page_identity_not_reconfirmed")
+                revalidation = True
+            if checks.get("document_identity") is not True:
+                blockers.append("document_identity_not_reconfirmed")
+                revalidation = True
+            if checks.get("excerpt_present") is not True \
+                    or checks.get("excerpt_hash_matches") is not True:
+                blockers.append("excerpt_not_reconfirmed")
+                revalidation = True
+        # Current rights: latest observation wins; the at-save
+        # category is only a fallback when nothing newer exists.
+        if (doc.get("rights_trust") or "server_observed") \
+                != "server_observed":
+            blockers.append("document_rights_not_server_observed")
+            revalidation = True
         latest = store.latest_rights_observation(
             doc["saved_document_id"]) or {}
+        rights_state = latest.get("category") or (
+            cit.get("rights_at_save") or {}).get("category")
+        if rights_state not in _EVIDENCE_PERMISSIVE_RIGHTS:
+            blockers.append(
+                f"current_rights_unconfirmed_or_restrictive:{rights_state}")
+            revalidation = True
+        if blockers:
+            # revalidation_required is reserved for citations
+            # that pass the base server-verification checks but
+            # whose re-checks (hash / offsets / observation
+            # ledger / current rights) fail: a re-verification
+            # can cure those. A citation failing the base checks
+            # (unverified, user-entered, imported) is simply
+            # reference-only.
+            base_ok = not any(
+                b in blockers for b in (
+                    "citation_not_fully_verified",
+                    "citation_provenance_not_server_fetched",
+                    "citation_has_no_server_verification_time",
+                    "no_excerpt_text_available"))
+            out.append({**base,
+                        "status": ("revalidation_required"
+                                   if revalidation and base_ok
+                                   else "evidence_reference_only"),
+                        "reason": "; ".join(blockers)[:200]})
+            continue
         token = register_admitted_evidence(
             library_id=doc["library_id"], record_id=doc["record_id"],
             page_id=cit.get("page_id") or "", text=excerpt,
-            document_identity_state=(
-                "upstream_confirmed"
-                if doc.get("verification_status") in (
-                    "verified", "upstream_confirmed")
-                else "unconfirmed"),
+            document_identity_state="upstream_confirmed",
             page_identity_state="verified_mapping",
             admission_state="admitted",
+            excerpt_start=cit.get("excerpt_start"),
+            excerpt_end=cit.get("excerpt_end"),
             ocr_source=cit.get("ocr_source"),
-            rights_state=latest.get("category"),
+            rights_state=rights_state,
             operation_id="op_workspace_assess",
             session_id="workspace", project_id=project_id,
             citation_id=cid)

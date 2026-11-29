@@ -331,12 +331,14 @@ def _generate_locked(store: Any, project_id: str, *,
             state = ("revalidation_required"
                      if "citation_revalidation_required" in problems
                      and len(problems) == 1 else "unresolved")
+        from .research import independence_state as _ind_state
         return {"claim_id": a.get("claim_id"), "state": state,
                 "stored_status": a.get("status"),
                 "document_id": a.get("document_id"),
                 "integrity_problems": problems,
                 "independence": (
-                    "confirmed" if (a.get("independence_review") or {}).get("basis")
+                    "confirmed" if _ind_state(a)
+                    == "independently_reviewed_independence"
                     else "unknown")}
 
     def claim_entry(claim: dict[str, Any], art: dict[str, Any]) -> dict[str, Any]:

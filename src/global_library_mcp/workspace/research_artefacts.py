@@ -112,7 +112,10 @@ _EVIDENCE_REF = _D({
     "document_identity_state": _STR, "page_identity_state": _STR,
     "rights_state": _STRN},
     ("library_id", "record_id", "page_id", "excerpt_hash"))
-_INDEPENDENCE_REVIEW = _D({"basis": _STR, "source": _STR},
+_INDEPENDENCE_REVIEW = _D({"basis": _STR, "source": _STR,
+                           "review_id": _STR, "reviewer": _STR,
+                           "library_id": _STR, "record_id": _STR,
+                           "document_id": _STR},
                           ("basis", "source"))
 _ASSESSMENT = _D({
     "claim_id": _STR, "status": _STATUS, "library_id": _STR,
