@@ -155,8 +155,10 @@ def test_schema_v5_migration_from_v4(tmp_path):
     conn = sqlite3.connect(str(path))
     conn.execute("DROP TABLE research_artefacts")
     conn.execute("DROP TABLE rights_seq_counter")
+    conn.execute("DROP TABLE research_plans")
+    conn.execute("DROP TABLE research_tasks")
     conn.execute("ALTER TABLE rights_observations DROP COLUMN seq")
-    conn.execute("DELETE FROM schema_migrations WHERE version IN (5, 6)")
+    conn.execute("DELETE FROM schema_migrations WHERE version IN (5, 6, 7)")
     conn.commit(); conn.close()
     store2 = WorkspaceStore(path)
     # b11 final review: schema advanced to v6 (rights seq); the

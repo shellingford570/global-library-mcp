@@ -263,7 +263,9 @@ def test_rights_seq_migration_from_v5(tmp_path):
     conn = sqlite3.connect(path)
     conn.execute("ALTER TABLE rights_observations DROP COLUMN seq")
     conn.execute("DROP TABLE rights_seq_counter")
-    conn.execute("DELETE FROM schema_migrations WHERE version = 6")
+    conn.execute("DROP TABLE research_plans")
+    conn.execute("DROP TABLE research_tasks")
+    conn.execute("DELETE FROM schema_migrations WHERE version IN (6, 7)")
     conn.commit(); conn.close()
     from global_library_mcp.workspace.store import WorkspaceStore
     store2 = WorkspaceStore(path)
