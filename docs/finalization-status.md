@@ -1,7 +1,7 @@
 # 最終化ステータス
 
 - 現在のPhase: A（v1.0.0b12）
-- 現在のStage: Stage 3 完了（§18〜§21 研究品質の最終評価）。次は Stage 4
+- 現在のStage: Stage 5 完了（§22〜§25 能力表・上流再確認・研究UI・Zotero判断）。次は Stage 6
 - 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
 - ブランチ: feat/research-agent-b12
 - 完了済み項目:
@@ -90,12 +90,28 @@
   西暦の5欠陥を表層範囲で修正。回帰: pytest 825件 /
   失敗0 / skip0、セキュリティ 164/164。詳細:
   docs/b12-stage3.md
-- 未完了項目: Stage 4〜6、Phase B、Phase C
+- Stage 4（§22〜§23）: 31機関の能力表を libraries.yaml から
+  生成（docs/library-capabilities.md/.json、生成スクリプト
+  eval/generate_library_capabilities.py、同期を pytest で検証）。
+  登録31/実装13/実地検証あり8。ddb/europeana/gallica の
+  capability_status を verification 記録に基づき整備。
+  上流最小再確認（2026-11-29、合計9リクエスト）: NDLページ
+  API 500継続、Finna 403、Gallica 403、Digi 到達不可、
+  KB :image 404、lobid GND 200。詳細: docs/b12-stage4-5.md
+- Stage 5（§24〜§25）: 研究エージェントタブ（Stage 1 計画
+  API接続: 作成/実行/停止/再開/状態/統合レポート）と設定
+  タブを新規追加。Playwright は検索17+ワークスペース6+
+  研究1+新規エージェント1 が全合格、CI必須化済み。
+  Zotero: 公式7.0.11を隔離取得したが libXtst 不足で起動不可
+  （導入は管理者権限が必要で許可範囲外）→ 形式検証済み・
+  実機未検証として証拠付きで記録。回帰: pytest 831件
+  （825 + 新規6）/ 失敗0 / skip0、セキュリティ 164/164。
+- 未完了項目: Stage 6、Phase B、Phase C
 - 最終コミット: （本書のコミットで更新）
 - PR: 未作成
 - CI: ブランチCIは push により実行（結果は別途確認）
 - 失敗内容: なし
-- 次の作業: Stage 3
+- 次の作業: Stage 6
 - リリース判定: 未判定
 - 残存問題: 進捗 2,277ms は Phase B 努力目標 2s を僅かに
   超過。登録済み独立性レビューは通常 0 件（発行経路は
