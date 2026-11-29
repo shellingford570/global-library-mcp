@@ -29,6 +29,9 @@ global-library-mcp = "global_library_mcp.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/global_library_mcp"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"libraries.yaml" = "global_library_mcp/data/libraries.yaml"
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 asyncio_mode = "auto"
