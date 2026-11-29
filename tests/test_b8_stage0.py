@@ -324,7 +324,7 @@ def test_schema_current_and_validate_backup(tmp_path):
     store = WorkspaceStore(tmp_path / "w.db")
     # b11 final review section 11: schema v6 adds the monotonic
     # rights-observation sequence on top of b11's v5.
-    assert store.schema_version == 6
+    assert store.schema_version == 7  # b12 Stage 1: plans/tasks tables (v7)
     backup = store.backup(tmp_path / "b.db")
     info = WorkspaceStore.validate_backup(backup["path"])
     assert info["ok"], info["problems"]

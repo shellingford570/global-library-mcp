@@ -161,7 +161,7 @@ def test_schema_v5_migration_from_v4(tmp_path):
     store2 = WorkspaceStore(path)
     # b11 final review: schema advanced to v6 (rights seq); the
     # v4 -> current migration still preserves data + backup
-    assert store2.schema_version == 6
+    assert store2.schema_version == 7  # b12 Stage 1: plans/tasks tables (v7)
     assert store2.list_notes(pid)[0]["content"] == "keep me"
     assert (tmp_path / "old.db.pre-migration-v4.bak").exists()
     store2.close()

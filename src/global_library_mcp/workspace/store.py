@@ -35,7 +35,7 @@ from typing import Any, Iterable
 
 from . import policy as _policy
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # Verification-status vocabulary a genuine database of this
 # application can contain. Restore validation rejects
@@ -297,7 +297,43 @@ CREATE TABLE rights_seq_counter (
 INSERT INTO rights_seq_counter (id, next_seq) VALUES (1, 0);
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(1, _SCHEMA_V1), (2, _SCHEMA_V2), (3, _SCHEMA_V3), (4, _SCHEMA_V4), (5, _SCHEMA_V5), (6, _SCHEMA_V6)]
+_SCHEMA_V7 = """
+CREATE TABLE research_plans (
+    plan_id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+    payload TEXT NOT NULL DEFAULT '{}',
+    approval_state TEXT NOT NULL DEFAULT 'draft',
+    execution_state TEXT NOT NULL DEFAULT 'not_started',
+    stop_reason TEXT,
+    budget_json TEXT NOT NULL DEFAULT '{}',
+    followup_rounds INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_plans_project ON research_plans(project_id);
+CREATE TABLE research_tasks (
+    task_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES research_plans(plan_id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    spec TEXT NOT NULL DEFAULT '{}',
+    depends_on TEXT NOT NULL DEFAULT '[]',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_retries INTEGER NOT NULL DEFAULT 2,
+    result TEXT NOT NULL DEFAULT '{}',
+    error TEXT,
+    checkpoint TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+CREATE INDEX idx_tasks_plan ON research_tasks(plan_id);
+CREATE INDEX idx_tasks_project ON research_tasks(project_id);
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(1, _SCHEMA_V1), (2, _SCHEMA_V2), (3, _SCHEMA_V3), (4, _SCHEMA_V4), (5, _SCHEMA_V5), (6, _SCHEMA_V6), (7, _SCHEMA_V7)]
 
 
 # Categories that RESTRICT excerpt use (b11 final review section
@@ -1291,6 +1327,174 @@ class WorkspaceStore:
                         d[key] = {}
             out.append(d)
         return out
+
+    # -- research plans / tasks (b12 Stage 1, sections 7-10) ---------------
+    # Dedicated tables, NOT artefacts and NOT notes: execution
+    # state, approval state and the consumed-budget ledger are
+    # server-managed columns. Callers can edit the plan PAYLOAD
+    # (the researcher's own plan fields) but can never write
+    # execution_state / budget consumption directly - those move
+    # only through the orchestrator's transitions below, so user
+    # input alone cannot fabricate a verified/executed state.
+
+    @staticmethod
+    def _plan_row(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        d = dict(row)
+        for key in ("payload", "budget_json"):
+            try:
+                d[key.replace("_json", "")] = json.loads(d.pop(key) or "{}")
+            except (TypeError, json.JSONDecodeError):
+                d[key.replace("_json", "")] = {}
+        return d
+
+    def create_research_plan(self, project_id: str,
+                             payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            if self.get_project(project_id) is None:
+                raise KeyError(project_id)
+            plan_id = "plan_" + uuid.uuid4().hex[:20]
+            ts = now_iso()
+            approval = payload.get("approval_state") or "draft"
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO research_plans (plan_id, project_id,"
+                    " payload, approval_state, execution_state,"
+                    " budget_json, created_at, updated_at)"
+                    " VALUES (?, ?, ?, ?, 'not_started', '{}', ?, ?)",
+                    (plan_id, project_id, _json(payload), approval, ts, ts))
+            return self.get_research_plan(plan_id)  # type: ignore[return-value]
+
+    def get_research_plan(self, plan_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            return self._plan_row(self._conn.execute(
+                "SELECT * FROM research_plans WHERE plan_id = ?",
+                (plan_id,)).fetchone())
+
+    def list_research_plans(self, project_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return [p for p in (self._plan_row(r) for r in self._conn.execute(
+                "SELECT * FROM research_plans WHERE project_id = ?"
+                " ORDER BY created_at, plan_id", (project_id,))) if p]
+
+    def update_research_plan_payload(self, plan_id: str,
+                                     payload: dict[str, Any]) -> bool:
+        """Researcher edit of plan fields. Refused while running
+        (the orchestrator owns the row then)."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "UPDATE research_plans SET payload = ?,"
+                " approval_state = ?, updated_at = ?"
+                " WHERE plan_id = ? AND execution_state != 'running'",
+                (_json(payload), payload.get("approval_state") or "draft",
+                 now_iso(), plan_id))
+        return cur.rowcount > 0
+
+    def set_plan_execution(self, plan_id: str, *, execution_state: str,
+                           stop_reason: str | None = None,
+                           budget: dict[str, Any] | None = None,
+                           followup_rounds: int | None = None) -> None:
+        """Server-side execution transition (orchestrator only)."""
+        with self._lock, self._conn:
+            sets = ["execution_state = ?", "updated_at = ?"]
+            vals: list[Any] = [execution_state, now_iso()]
+            if stop_reason is not None:
+                sets.append("stop_reason = ?")
+                vals.append(stop_reason)
+            if budget is not None:
+                sets.append("budget_json = ?")
+                vals.append(_json(budget))
+            if followup_rounds is not None:
+                sets.append("followup_rounds = ?")
+                vals.append(followup_rounds)
+            vals.append(plan_id)
+            self._conn.execute(
+                f"UPDATE research_plans SET {', '.join(sets)}"
+                " WHERE plan_id = ?", vals)
+
+    @staticmethod
+    def _task_row(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        d = dict(row)
+        for key in ("spec", "depends_on", "result", "checkpoint"):
+            try:
+                d[key] = json.loads(d.get(key) or ("[]" if key == "depends_on" else "{}"))
+            except (TypeError, json.JSONDecodeError):
+                d[key] = [] if key == "depends_on" else {}
+        return d
+
+    def create_research_task(self, plan_id: str, project_id: str,
+                             kind: str, spec: dict[str, Any],
+                             depends_on: list[str],
+                             max_retries: int = 2) -> dict[str, Any]:
+        task_id = "task_" + uuid.uuid4().hex[:20]
+        ts = now_iso()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO research_tasks (task_id, plan_id,"
+                " project_id, kind, status, spec, depends_on,"
+                " max_retries, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
+                (task_id, plan_id, project_id, kind, _json(spec),
+                 _json(depends_on), max_retries, ts, ts))
+        return self.get_research_task(task_id)  # type: ignore[return-value]
+
+    def get_research_task(self, task_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            return self._task_row(self._conn.execute(
+                "SELECT * FROM research_tasks WHERE task_id = ?",
+                (task_id,)).fetchone())
+
+    def list_research_tasks(self, plan_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return [t for t in (self._task_row(r) for r in self._conn.execute(
+                "SELECT * FROM research_tasks WHERE plan_id = ?"
+                " ORDER BY created_at, task_id", (plan_id,))) if t]
+
+    def update_research_task(self, task_id: str, *, status: str | None = None,
+                             result: dict[str, Any] | None = None,
+                             error: str | None = None,
+                             checkpoint: dict[str, Any] | None = None,
+                             attempts: int | None = None,
+                             started: bool = False,
+                             finished: bool = False) -> None:
+        with self._lock, self._conn:
+            sets = ["updated_at = ?"]
+            vals: list[Any] = [now_iso()]
+            if status is not None:
+                sets.append("status = ?")
+                vals.append(status)
+            if result is not None:
+                sets.append("result = ?")
+                vals.append(_json(result))
+            if error is not None:
+                sets.append("error = ?")
+                vals.append(error)
+            if checkpoint is not None:
+                sets.append("checkpoint = ?")
+                vals.append(_json(checkpoint))
+            if attempts is not None:
+                sets.append("attempts = ?")
+                vals.append(attempts)
+            if started:
+                sets.append("started_at = ?")
+                vals.append(now_iso())
+            if finished:
+                sets.append("finished_at = ?")
+                vals.append(now_iso())
+            vals.append(task_id)
+            self._conn.execute(
+                f"UPDATE research_tasks SET {', '.join(sets)}"
+                " WHERE task_id = ?", vals)
+
+    def set_research_task_deps(self, task_id: str,
+                               depends_on: list[str]) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE research_tasks SET depends_on = ?"
+                " WHERE task_id = ?", (_json(depends_on), task_id))
 
     def save_note(self, project_id: str, content: str, *, title: str = "",
                   saved_document_id: str | None = None,
