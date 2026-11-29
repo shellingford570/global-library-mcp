@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software in research, please cite it as below."
+title: "Global Library MCP"
+abstract: >-
+  Evidence-first MCP gateway and research-materials search
+  service for library and digital archive APIs: cross-library
+  discovery, page-level OCR, original-page verification, a
+  local research workspace and a bounded local research agent.
+authors:
+  - name: "Global Library MCP contributors"
+version: 1.0.0-rc1
+date-released: 2026-11-29
+license: Apache-2.0
+repository-code: "https://github.com/shellingford570/global-library-mcp"
+keywords:
+  - model-context-protocol
+  - digital-libraries
+  - ocr
+  - research-tools
+  - evidence-verification

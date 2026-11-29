@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.0.0rc1 — Release candidate: verification, security, packaging
+
+- Phase B first half (§28/§29/§33/§34): real-path
+  verification of every feature class, final research
+  scenarios A–L, final performance at 10,000 documents
+  (graph 291 ms / progress 18.5 ms / report 4.7 s / RSS
+  189 MB — all targets met; the progress path was rebuilt
+  to a lightweight aggregation), and data-protection checks
+  (WAL, 0600 permissions, symlink refusal, migration from
+  pre-v5 shapes, future-schema refusal). Record:
+  docs/rc1-verification.md.
+- Phase B second half (§30–§32, §35–§38): final security
+  review (developer self-review, not an independent audit).
+  Fixes: uniform XML DTD/entity refusal across all upstream
+  parsers (`xmlsafe`); dotted alternate-IP encodings
+  (0x7f.0.0.1, 0177.0.0.1) refused by URL validation;
+  `sanitize_error` now also redacts Bearer tokens and
+  key=value credentials outside URLs. Negative tests:
+  tests/test_rc1_security_review.py. Dependency audit
+  (pip-audit): no vulnerabilities in runtime dependencies;
+  findings only in the venv's own pip and dev-only pytest.
+  Record: docs/rc1-security-review.md.
+- Packaging fix (§35): the wheel did not contain
+  `libraries.yaml`, so an installed web/MCP server could not
+  resolve the registry outside a source checkout. The wheel
+  now force-includes it as package data and both servers
+  resolve it via `default_registry_path()` (env override
+  `GLM_LIBRARIES_YAML`). Re-verified in a clean venv: CLI,
+  doctor, web health + library list, MCP stdio (15 tools).
+  Record: docs/rc1-packaging.md.
+- MCP client guide re-checked against official vendor docs
+  (2026-11-29): ChatGPT's current Plugins flow documented;
+  the Plus route remains **unconfirmed** because OpenAI's
+  Help Center and developer guide do not agree; ChatGPT is
+  still not connected and no tunnel was created.
+- Documentation completed for the 1.0.0 line (installation,
+  user / research-agent guides, rights policy, privacy,
+  model guide, limitations, troubleshooting, migration,
+  backup-and-restore, SUPPORT.md, CITATION.cff,
+  .env.example) and nine UI screenshots from fixture
+  upstreams + synthetic data (docs/screenshots/).
+- Regression at rc1 close: see docs/rc1-packaging.md /
+  docs/finalization-status.md. Paid API calls: 0.
+
 ## 1.0.0b12 — Research Agent & Investigation Orchestration
 
 - Stage 0: admitted state is no longer generated from a saved

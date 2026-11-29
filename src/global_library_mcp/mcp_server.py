@@ -12,8 +12,9 @@ from global_library_mcp.registry import Registry
 from global_library_mcp.service import LibraryService
 
 
-ROOT = Path(__file__).resolve().parents[2]
-REGISTRY_PATH = ROOT / "libraries.yaml"
+from global_library_mcp.registry import default_registry_path
+
+REGISTRY_PATH = default_registry_path()
 
 # Every tool in this server only reads upstream library data.
 _READ_ONLY = ToolAnnotations(

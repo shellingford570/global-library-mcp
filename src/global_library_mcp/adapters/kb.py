@@ -51,6 +51,8 @@ from __future__ import annotations
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
+
+from global_library_mcp.xmlsafe import parse_xml
 from dataclasses import asdict
 from typing import Any
 from urllib.parse import parse_qsl, urlparse
@@ -203,7 +205,7 @@ class KbDelpherAdapter(LibraryAdapter):
         if "<!ENTITY" in body:
             raise AdapterError(self.library_id, "SRU response declares XML entities; refused", retryable=False)
         try:
-            root = ET.fromstring(body)
+            root = parse_xml(body)
         except ET.ParseError as exc:
             raise AdapterError(self.library_id, f"malformed SRU XML: {exc}", retryable=False) from exc
         for diag in root.iter():
@@ -339,7 +341,7 @@ class KbDelpherAdapter(LibraryAdapter):
                 raise AdapterError(self.library_id, "OCR response exceeds the size bound", retryable=False)
             if "<!ENTITY" in body:
                 raise AdapterError(self.library_id, "OCR response declares XML entities; refused", retryable=False)
-            root = ET.fromstring(body)
+            root = parse_xml(body)
             paragraphs: list[str] = []
             for element in root.iter():
                 name = _local(element.tag)

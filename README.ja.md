@@ -237,12 +237,46 @@ Issue と Pull Request を歓迎します。根拠第一の規則
 黙ってフォールバックしない）を守り、提出前に `pytest`
 と Playwright（`npm run test:e2e`）を実行してください。
 
+## スクリーンショット
+
+実際のローカルUIをフィクスチャ上流＋合成データで撮影
+（rc1、docs/screenshots/）：トップ
+[01-top.png](docs/screenshots/01-top.png)、横断検索
+[02-search-cross.png](docs/screenshots/02-search-cross.png)、
+多言語検索
+[03-search-multilingual.png](docs/screenshots/03-search-multilingual.png)、
+原典ビュー
+[04-original-page.png](docs/screenshots/04-original-page.png)、
+Workspace
+[05-workspace.png](docs/screenshots/05-workspace.png)、
+研究エージェント
+[06-research-agent.png](docs/screenshots/06-research-agent.png)、
+Evidence Graph
+[07-evidence-graph.png](docs/screenshots/07-evidence-graph.png)、
+研究レポート
+[08-research-report.png](docs/screenshots/08-research-report.png)、
+研究計画
+[09-research-plan.png](docs/screenshots/09-research-plan.png)。
+
 ## ドキュメント
 
+- インストール: [docs/installation.md](docs/installation.md)
 - クイックスタート: [docs/quickstart.md](docs/quickstart.md) /
   [docs/quickstart.en.md](docs/quickstart.en.md)
-- MCPクライアントガイド: [docs/mcp-clients.md](docs/mcp-clients.md)
-- リリースノート（1.0.0b2）: [docs/release-notes-1.0.0b2.md](docs/release-notes-1.0.0b2.md)
+- 利用ガイド: [docs/user-guide.md](docs/user-guide.md) /
+  研究エージェント: [docs/research-agent-guide.md](docs/research-agent-guide.md)
+- MCPクライアントガイド（ChatGPT の正直な現状を含む）:
+  [docs/mcp-clients.md](docs/mcp-clients.md)
+- 権利ポリシー: [docs/rights-policy.md](docs/rights-policy.md) /
+  プライバシー: [docs/privacy.md](docs/privacy.md) /
+  モデルガイド: [docs/model-guide.md](docs/model-guide.md)
+- 制限事項: [docs/limitations.md](docs/limitations.md) /
+  トラブルシューティング: [docs/troubleshooting.md](docs/troubleshooting.md) /
+  移行: [docs/migration.md](docs/migration.md) /
+  バックアップ: [docs/backup-and-restore.md](docs/backup-and-restore.md)
+- rc1 記録: [docs/rc1-verification.md](docs/rc1-verification.md) /
+  [docs/rc1-security-review.md](docs/rc1-security-review.md) /
+  [docs/rc1-packaging.md](docs/rc1-packaging.md)
 
 ## ライセンス等
 

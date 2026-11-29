@@ -1,0 +1,183 @@
+{
+ "environment": "this VM (1.5 shared CPU class)",
+ "seed": "identical to eval/b11_perf_final.py",
+ "scales": [
+  {
+   "documents": 100,
+   "citations": 300,
+   "artefacts": 10,
+   "seed_ms": 2.6,
+   "graph_total_nodes": 712,
+   "graph_total_edges": 810,
+   "graph_build_and_page_budgeted": {
+    "median_ms": 5.0,
+    "p95_ms": 5.0,
+    "max_ms": 5.0,
+    "runs": [
+     5.0,
+     5.0,
+     4.9
+    ]
+   },
+   "graph_budgeted_processed_nodes": 712,
+   "graph_budgeted_totals_exact": true,
+   "graph_build_and_page_full": {
+    "median_ms": 4.8,
+    "p95_ms": 4.8,
+    "max_ms": 4.9,
+    "runs": [
+     4.8,
+     4.8,
+     4.9
+    ]
+   },
+   "progress": {
+    "median_ms": 0.2,
+    "p95_ms": 0.2,
+    "max_ms": 0.3,
+    "runs": [
+     0.3,
+     0.2,
+     0.2
+    ]
+   },
+   "report": {
+    "median_ms": 30.299999999999997,
+    "p95_ms": 21.8,
+    "max_ms": 38.8,
+    "runs": [
+     38.8,
+     21.8
+    ]
+   },
+   "artefact_save_at_scale": {
+    "median_ms": 1.35,
+    "p95_ms": 1.3,
+    "max_ms": 1.4,
+    "runs": [
+     1.4,
+     1.3
+    ]
+   },
+   "peak_rss_mb": 37.1
+  },
+  {
+   "documents": 1000,
+   "citations": 3000,
+   "artefacts": 100,
+   "seed_ms": 25.7,
+   "graph_total_nodes": 7102,
+   "graph_total_edges": 8100,
+   "graph_build_and_page_budgeted": {
+    "median_ms": 50.9,
+    "p95_ms": 50.9,
+    "max_ms": 62.1,
+    "runs": [
+     50.9,
+     62.1,
+     49.5
+    ]
+   },
+   "graph_budgeted_processed_nodes": 7102,
+   "graph_budgeted_totals_exact": true,
+   "graph_build_and_page_full": {
+    "median_ms": 49.7,
+    "p95_ms": 49.7,
+    "max_ms": 59.8,
+    "runs": [
+     49.7,
+     49.0,
+     59.8
+    ]
+   },
+   "progress": {
+    "median_ms": 1.9,
+    "p95_ms": 1.9,
+    "max_ms": 1.9,
+    "runs": [
+     1.9,
+     1.9,
+     1.7
+    ]
+   },
+   "report": {
+    "median_ms": 246.25,
+    "p95_ms": 243.7,
+    "max_ms": 248.8,
+    "runs": [
+     248.8,
+     243.7
+    ]
+   },
+   "artefact_save_at_scale": {
+    "median_ms": 12.45,
+    "p95_ms": 12.0,
+    "max_ms": 12.9,
+    "runs": [
+     12.0,
+     12.9
+    ]
+   },
+   "peak_rss_mb": 54.4
+  },
+  {
+   "documents": 10000,
+   "citations": 30000,
+   "artefacts": 1000,
+   "seed_ms": 275.2,
+   "graph_total_nodes": 71002,
+   "graph_total_edges": 81000,
+   "graph_build_and_page_budgeted": {
+    "median_ms": 291.2,
+    "p95_ms": 291.2,
+    "max_ms": 305.2,
+    "runs": [
+     305.2,
+     291.2,
+     285.4
+    ]
+   },
+   "graph_budgeted_processed_nodes": 20001,
+   "graph_budgeted_totals_exact": false,
+   "graph_build_and_page_full": {
+    "median_ms": 658.6,
+    "p95_ms": 658.6,
+    "max_ms": 683.0,
+    "runs": [
+     658.6,
+     650.9,
+     683.0
+    ]
+   },
+   "progress": {
+    "median_ms": 18.5,
+    "p95_ms": 18.5,
+    "max_ms": 21.1,
+    "runs": [
+     21.1,
+     18.5,
+     18.4
+    ]
+   },
+   "report": {
+    "median_ms": 4707.4,
+    "p95_ms": 4632.6,
+    "max_ms": 4782.2,
+    "runs": [
+     4632.6,
+     4782.2
+    ]
+   },
+   "artefact_save_at_scale": {
+    "median_ms": 128.55,
+    "p95_ms": 128.3,
+    "max_ms": 128.8,
+    "runs": [
+     128.8,
+     128.3
+    ]
+   },
+   "peak_rss_mb": 188.9
+  }
+ ]
+}

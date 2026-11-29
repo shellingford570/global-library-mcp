@@ -353,12 +353,47 @@ citation, no rights inference, no silent fallbacks - and
 run `pytest` plus the Playwright suite
 (`npm run test:e2e`) before submitting.
 
+## Screenshots
+
+Captured from the real local UI with fixture upstreams and
+synthetic workspace data only (rc1, docs/screenshots/):
+
+| View | File |
+|---|---|
+| Top page | [01-top.png](docs/screenshots/01-top.png) |
+| Cross-library search | [02-search-cross.png](docs/screenshots/02-search-cross.png) |
+| Multilingual materials search | [03-search-multilingual.png](docs/screenshots/03-search-multilingual.png) |
+| Original page view (OCR + verified mapping) | [04-original-page.png](docs/screenshots/04-original-page.png) |
+| Research workspace | [05-workspace.png](docs/screenshots/05-workspace.png) |
+| Research agent | [06-research-agent.png](docs/screenshots/06-research-agent.png) |
+| Evidence Graph (research tab) | [07-evidence-graph.png](docs/screenshots/07-evidence-graph.png) |
+| Research report | [08-research-report.png](docs/screenshots/08-research-report.png) |
+| Research plan (agent tab) | [09-research-plan.png](docs/screenshots/09-research-plan.png) |
+
 ## Documentation
 
+- Installation: [docs/installation.md](docs/installation.md)
 - Quickstart: [docs/quickstart.md](docs/quickstart.md) /
   [docs/quickstart.en.md](docs/quickstart.en.md)
-- MCP client guide: [docs/mcp-clients.md](docs/mcp-clients.md)
-- Release notes (1.0.0b2): [docs/release-notes-1.0.0b2.md](docs/release-notes-1.0.0b2.md)
+- User guide: [docs/user-guide.md](docs/user-guide.md) ·
+  Workspace: [docs/workspace-user-guide.md](docs/workspace-user-guide.md) ·
+  Research agent: [docs/research-agent-guide.md](docs/research-agent-guide.md)
+- Architecture: [docs/architecture.md](docs/architecture.md)
+- MCP client guide (incl. the honest ChatGPT status):
+  [docs/mcp-clients.md](docs/mcp-clients.md)
+- Library capabilities: [docs/library-capabilities.md](docs/library-capabilities.md)
+- Rights policy: [docs/rights-policy.md](docs/rights-policy.md) ·
+  Privacy: [docs/privacy.md](docs/privacy.md) ·
+  Model guide: [docs/model-guide.md](docs/model-guide.md)
+- Evaluation: [docs/evaluation.md](docs/evaluation.md) ·
+  Limitations: [docs/limitations.md](docs/limitations.md) ·
+  Troubleshooting: [docs/troubleshooting.md](docs/troubleshooting.md)
+- Migration: [docs/migration.md](docs/migration.md) ·
+  Backup & restore: [docs/backup-and-restore.md](docs/backup-and-restore.md)
+- rc1 records: [docs/rc1-verification.md](docs/rc1-verification.md) ·
+  [docs/rc1-security-review.md](docs/rc1-security-review.md) ·
+  [docs/rc1-packaging.md](docs/rc1-packaging.md)
+- Support: [SUPPORT.md](SUPPORT.md) · Citation: [CITATION.cff](CITATION.cff)
 
 ## License and provenance
 

@@ -1,9 +1,34 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+
+def default_registry_path() -> Path:
+    """Locate libraries.yaml in a source checkout AND in an
+    installed wheel (rc1 §35: the wheel force-includes the file
+    under the package's data/ directory; earlier builds resolved
+    it only relative to the source tree, so an installed web/MCP
+    server could not find the registry at all).
+
+    Order: $GLM_LIBRARIES_YAML, source-tree root, package data.
+    """
+    env = os.environ.get("GLM_LIBRARIES_YAML")
+    if env:
+        return Path(env)
+    here = Path(__file__).resolve()
+    candidates = [
+        here.parents[2] / "libraries.yaml",          # source checkout
+        here.parent / "data" / "libraries.yaml",     # installed wheel
+        here.parents[1] / "libraries.yaml",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return candidates[0]
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):

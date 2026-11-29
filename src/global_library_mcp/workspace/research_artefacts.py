@@ -555,7 +555,36 @@ def project_research_progress(store: Any, project_id: str) -> dict[str, Any]:
     if project is None:
         return {"project_id": project_id, "found": False}
     counts = project.get("counts") or {}
-    artefacts = list_artefacts(store, project_id)
+    # rc1 (§33): progress only tallies kind/trust/status fields, so
+    # it reads artefact rows directly instead of the full
+    # list_artefacts path (per-artefact reference revalidation and
+    # payload re-serialisation dominated at 1,000 artefacts:
+    # 2.28s at b12). Tallies are identical: only rows whose stored
+    # trust column is server_generated contribute, exactly as
+    # before; legacy note envelopes still count as untrusted.
+    if hasattr(store, "list_artefact_rows"):
+        artefacts = []
+        for row in store.list_artefact_rows(project_id):
+            payload = row.get("payload")
+            if isinstance(payload, str):
+                try:
+                    payload = json.loads(payload or "{}")
+                except ValueError:
+                    payload = {}
+            artefacts.append({"kind": row.get("kind", ""),
+                              "payload": payload if isinstance(payload, dict) else {},
+                              "trust": row.get("trust")})
+        for note in store.list_notes(project_id):
+            try:
+                envelope = json.loads(note.get("content") or "")
+            except (ValueError, TypeError):
+                continue
+            if isinstance(envelope, dict) and str(envelope.get("kind") or "").startswith(_PREFIX):
+                artefacts.append({"kind": envelope.get("kind") or "",
+                                  "payload": envelope.get("payload") if isinstance(envelope.get("payload"), dict) else {},
+                                  "trust": "user_asserted"})
+    else:
+        artefacts = list_artefacts(store, project_id)
     by_kind: dict[str, int] = {}
     claims_insufficient = 0
     contradiction_candidates = 0

@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 
-from global_library_mcp.registry import Registry
+from global_library_mcp.registry import Registry, default_registry_path
 from global_library_mcp.service import LibraryService
 from global_library_mcp.http import sanitize_error
 
@@ -259,7 +259,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(json_bytes({"routes": [{"path": "/", "title": "Global Library MCP"}]}))
             return
         if parsed.path == "/api/libraries":
-            registry = Registry(ROOT / "libraries.yaml")
+            registry = Registry(default_registry_path())
             self._send(json_bytes({"libraries": registry.list()}))
             return
         if parsed.path == "/api/features":

@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+
+from global_library_mcp.xmlsafe import parse_xml
 from html.parser import HTMLParser
 from dataclasses import dataclass, field
 from html import unescape
@@ -275,7 +277,7 @@ def alto_to_text(xml_text: str, *, max_chars: int = 2_000_000) -> str:
         # document that declares them is refused outright rather
         # than parsed on a best-effort basis.
         raise ValueError("ALTO document declares XML entities; refused")
-    root = ET.fromstring(xml_text)
+    root = parse_xml(xml_text)
     lines: list[str] = []
     element_count = 0
     for element in root.iter():

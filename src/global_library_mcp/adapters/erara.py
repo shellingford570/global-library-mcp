@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+
+from global_library_mcp.xmlsafe import parse_xml
 from typing import Any
 
 import httpx
@@ -92,7 +94,7 @@ class EraraAdapter(LibraryAdapter):
         if len(body) > _MAX_XML:
             raise AdapterError(self.library_id, "OAI response exceeds the size bound", retryable=False)
         try:
-            root = ET.fromstring(body)
+            root = parse_xml(body)
         except ET.ParseError as exc:
             raise AdapterError(self.library_id, f"malformed OAI XML: {exc}", retryable=False) from exc
         error = root.find(f".//{_OAI}error")
