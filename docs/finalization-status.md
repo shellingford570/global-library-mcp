@@ -1,7 +1,7 @@
 # 最終化ステータス
 
 - 現在のPhase: A（v1.0.0b12）
-- 現在のStage: Stage 1 完了（§6〜§14 研究エージェント）。次は Stage 2
+- 現在のStage: Stage 2 完了（§15〜§17 NLI実モデル条件付き取得・限定評価）。次は Stage 3
 - 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
 - ブランチ: feat/research-agent-b12
 - 完了済み項目:
@@ -54,16 +54,33 @@
   （ゲート付き既存経路のみ）、詳細は docs/b12-stage1.md。
   回帰: pytest 807件（764 + 新規43）/ 失敗0 / skip0、
   外部セキュリティ 164/164、Playwright 7/7。
-- 未完了項目: Stage 2〜6、Phase B、Phase C
+- Stage 2（§15〜§17）: NLI実モデルを取得条件を全て満たして
+  取得（mDeBERTa-v3-base-mnli-xnli 量子化ONNX 7ファイル、
+  359,318,185バイト、全ファイルのバイト数・SHA-256/git blob
+  照合一致、リポジトリ外 `~/workspace/glm-models/nli-mdeberta/`、
+  MIT再確認、外部データなし、venv変更なし）。
+  `OnnxNLIBackend` 実装（マニフェスト検証・512トークン切詰め・
+  MiniLMと同一のプロセス全体ゲート共用・CPU専用）。
+  実測: ロード3.35秒、推論平均0.0343秒、最大RSS 901.9MB。
+  限定評価35件（b11 14件＋合成追加21件）: Accuracy 0.7714、
+  Macro F1 0.7497、誤支持率0.1818（4/22）、誤矛盾率0、
+  OCR 4/4、言語別 en 0.5833/ja 0.7778/de 0.8333/fr・fi 4/4。
+  **判断: NLIはshadow限定のまま、正式版の既定からは除外**
+  （既定=Unavailable、GLM_NLI_MODEL_DIR明示時のみshadow）。
+  XNLIにja/fi教師なしの制約をコード・文書に明記。
+  回帰: pytest 817件（807 + 新規10）/ 失敗0 / skip0。
+  詳細: docs/b12-stage2-nli.md
+- 未完了項目: Stage 3〜6、Phase B、Phase C
 - 最終コミット: （本書のコミットで更新）
 - PR: 未作成
 - CI: ブランチCIは push により実行（結果は別途確認）
 - 失敗内容: なし
-- 次の作業: Stage 2（NLI条件付き取得と限定評価）
+- 次の作業: Stage 3
 - リリース判定: 未判定
 - 残存問題: 進捗 2,277ms は Phase B 努力目標 2s を僅かに
   超過。登録済み独立性レビューは通常 0 件（発行経路は
-  Stage 1 以降）。b11残存制約（人手評価0、NLI未取得、
+  Stage 1 以降）。NLIは取得・shadow評価済みだが既定除外
+  （人手評価0は不変）。b11残存制約（人手評価0、
   Zotero実機未検証、Quick Recall 0.4667、カント順位不安定、
   NDL上流500、評価セット294件 等）は不変。
 - 有料API呼び出し: 0
