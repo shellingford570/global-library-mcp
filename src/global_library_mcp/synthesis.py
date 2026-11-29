@@ -163,10 +163,11 @@ def _snapshot_id(store: Any, project_id: str) -> str:
     docs = store.list_documents(project_id)
     cits = store.list_citations(project_id)
     arts = store.list_artefact_rows(project_id)
+    _bulk = store.latest_rights_observations_bulk(
+        [d["saved_document_id"] for d in docs])
 
     def doc_norm(d: dict[str, Any]) -> Any:
-        latest = store.latest_rights_observation(
-            d["saved_document_id"]) or {}
+        latest = _bulk.get(d["saved_document_id"]) or {}
         return [d["saved_document_id"], d["library_id"],
                 d["record_id"], d.get("title"), d.get("authors"),
                 d.get("year"), d.get("verification_status"),
@@ -466,8 +467,10 @@ def _generate_locked(store: Any, project_id: str, *,
         for r in historical_rows]
     timeline = build_timeline(timeline_events)
     rights_rows = []
+    _bulk_rights = store.latest_rights_observations_bulk(
+        [d["saved_document_id"] for d in docs.values()])
     for d in docs.values():
-        latest = store.latest_rights_observation(d["saved_document_id"])
+        latest = _bulk_rights.get(d["saved_document_id"])
         rights_rows.append({
             "library_id": d["library_id"], "record_id": d["record_id"],
             "rights_trust": (latest or {}).get("trust")

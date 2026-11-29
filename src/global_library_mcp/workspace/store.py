@@ -390,6 +390,20 @@ class WorkspaceStore:
                     self._conn.execute(
                         "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                         (version, now_iso()))
+            # b12 Stage 0 (section 5.3): supporting indexes for
+            # the large-project read paths (rights observations
+            # and verification observations were previously
+            # full-scanned per document / per citation). Created
+            # idempotently on open - an index is not a schema
+            # change, so SCHEMA_VERSION is unchanged.
+            with self._conn:
+                self._conn.executescript(
+                    "CREATE INDEX IF NOT EXISTS idx_rights_doc_seq"
+                    " ON rights_observations(saved_document_id);"
+                    "CREATE INDEX IF NOT EXISTS idx_verif_cit"
+                    " ON verification_observations(citation_id);"
+                    "CREATE INDEX IF NOT EXISTS idx_cit_doc_saved"
+                    " ON saved_citations(saved_document_id, saved_at);")
             if pending and any(v == 2 for v, _ in pending):
                 self._backfill_citation_keys()
             if pending and any(v == 3 for v, _ in pending):
@@ -706,6 +720,12 @@ class WorkspaceStore:
 
     def list_documents(self, project_id: str, *, tag: str | None = None,
                        collection_id: str | None = None) -> list[dict[str, Any]]:
+        # b12 Stage 0 (section 5.3): bulk implementation - one
+        # query for the documents and one for ALL their tags,
+        # instead of a get_document() (row + tags query) per
+        # document (N+1). Output shape is identical to
+        # get_document(): identifiers / rights_snapshot parsed,
+        # tags as a name-sorted list.
         with self._lock:
             sql = "SELECT d.* FROM saved_documents d WHERE d.project_id = ?"
             args: list[Any] = [project_id]
@@ -718,8 +738,50 @@ class WorkspaceStore:
                         " FROM collection_documents WHERE collection_id = ?)")
                 args.append(collection_id)
             sql += " ORDER BY d.saved_at DESC"
-            return [self.get_document(r["saved_document_id"])  # type: ignore[misc]
-                    for r in self._conn.execute(sql, args)]
+            docs = _rows(self._conn.execute(sql, args))
+            if not docs:
+                return docs
+            tags_by_doc: dict[str, list[str]] = {}
+            for tr in self._conn.execute(
+                    "SELECT dt.saved_document_id AS did, t.name AS name"
+                    " FROM document_tags dt JOIN tags t"
+                    " ON t.tag_id = dt.tag_id"
+                    " WHERE dt.saved_document_id IN"
+                    " (SELECT saved_document_id FROM saved_documents"
+                    "  WHERE project_id = ?) ORDER BY t.name",
+                    (project_id,)):
+                tags_by_doc.setdefault(tr["did"], []).append(tr["name"])
+            for doc in docs:
+                doc["identifiers"] = json.loads(doc["identifiers"] or "{}")
+                doc["rights_snapshot"] = json.loads(
+                    doc["rights_snapshot"] or "{}")
+                doc["tags"] = tags_by_doc.get(doc["saved_document_id"], [])
+            return docs
+
+    def list_documents_lite(self, project_id: str) -> list[dict[str, Any]]:
+        """Lightweight document rows (b12 Stage 0 section 5.3):
+        only the identity/title columns the graph and reference
+        checks read - no JSON parsing, no tags, no per-row
+        queries."""
+        with self._lock:
+            return _rows(self._conn.execute(
+                "SELECT saved_document_id, project_id, library_id,"
+                " record_id, title FROM saved_documents"
+                " WHERE project_id = ? ORDER BY saved_at DESC",
+                (project_id,)))
+
+    def list_citations_lite(self, project_id: str) -> list[dict[str, Any]]:
+        """Lightweight citation rows (identity + verification
+        states only) for graph / reference-check bulk reads."""
+        with self._lock:
+            return _rows(self._conn.execute(
+                "SELECT c.citation_id, c.saved_document_id, c.page_id,"
+                " c.citation_key, c.quotation_verification_status,"
+                " c.page_mapping_status FROM saved_citations c"
+                " JOIN saved_documents d"
+                " ON d.saved_document_id = c.saved_document_id"
+                " WHERE d.project_id = ? ORDER BY c.saved_at DESC",
+                (project_id,)))
 
     def delete_document(self, saved_document_id: str) -> bool:
         with self._lock, self._conn:
@@ -852,12 +914,37 @@ class WorkspaceStore:
             return cit
 
     def list_citations(self, project_id: str) -> list[dict[str, Any]]:
+        # b12 Stage 0 (section 5.3): bulk implementation - one
+        # query for the citations and one for ALL their
+        # verification observations, instead of a get_citation()
+        # (row + observations query) per citation (N+1 at
+        # 30,000 citations). Output shape matches get_citation().
         with self._lock:
-            ids = [r["citation_id"] for r in self._conn.execute(
-                "SELECT c.citation_id FROM saved_citations c JOIN saved_documents d"
-                " ON d.saved_document_id = c.saved_document_id WHERE d.project_id = ?"
-                " ORDER BY c.saved_at DESC", (project_id,))]
-            return [self.get_citation(i) for i in ids]  # type: ignore[misc]
+            cits = _rows(self._conn.execute(
+                "SELECT c.* FROM saved_citations c JOIN saved_documents d"
+                " ON d.saved_document_id = c.saved_document_id"
+                " WHERE d.project_id = ? ORDER BY c.saved_at DESC",
+                (project_id,)))
+            if not cits:
+                return cits
+            obs_by_cit: dict[str, list[dict[str, Any]]] = {}
+            for ob in self._conn.execute(
+                    "SELECT * FROM verification_observations"
+                    " WHERE citation_id IN"
+                    " (SELECT c.citation_id FROM saved_citations c"
+                    "  JOIN saved_documents d"
+                    "  ON d.saved_document_id = c.saved_document_id"
+                    "  WHERE d.project_id = ?) ORDER BY observed_at",
+                    (project_id,)):
+                obs_by_cit.setdefault(ob["citation_id"], []).append(dict(ob))
+            for cit in cits:
+                try:
+                    cit["rights_at_save"] = json.loads(
+                        cit["rights_at_save"] or "{}")
+                except (TypeError, json.JSONDecodeError):
+                    pass
+                cit["observations"] = obs_by_cit.get(cit["citation_id"], [])
+            return cits
 
     def delete_citation(self, citation_id: str) -> bool:
         with self._lock, self._conn:
@@ -913,6 +1000,25 @@ class WorkspaceStore:
                 " ORDER BY COALESCE(seq, 0), observed_at, observation_id",
                 (saved_document_id,)))
 
+    @staticmethod
+    def _pick_latest_rights(rows_desc: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """Pick the current observation from rows ordered
+        newest-first (the fail-closed same-timestamp tie-break
+        of latest_rights_observation)."""
+        if not rows_desc:
+            return None
+        top = rows_desc[0]
+        if len(rows_desc) >= 2:
+            other = rows_desc[1]
+            if other["observed_at"] == top["observed_at"] \
+                    and other.get("category") != top.get("category") \
+                    and top.get("trust") != "server_observed":
+                restrictive = _RESTRICTIVE_RIGHTS_CATEGORIES
+                if top.get("category") not in restrictive \
+                        and other.get("category") in restrictive:
+                    return other
+        return top
+
     def latest_rights_observation(self, saved_document_id: str) -> dict[str, Any] | None:
         """The CURRENT rights observation (section 11): the
         greatest monotonic seq wins - insertion order, not the
@@ -928,19 +1034,38 @@ class WorkspaceStore:
                 " ORDER BY COALESCE(seq, 0) DESC, observed_at DESC,"
                 " observation_id DESC LIMIT 2",
                 (saved_document_id,)))
-            if not rows:
-                return None
-            top = rows[0]
-            if len(rows) == 2:
-                other = rows[1]
-                if other["observed_at"] == top["observed_at"] \
-                        and other.get("category") != top.get("category") \
-                        and top.get("trust") != "server_observed":
-                    restrictive = _RESTRICTIVE_RIGHTS_CATEGORIES
-                    if top.get("category") not in restrictive \
-                            and other.get("category") in restrictive:
-                        return other
-            return top
+            return self._pick_latest_rights(rows)
+
+    def latest_rights_observations_bulk(
+            self, saved_document_ids: list[str]) -> dict[str, dict[str, Any] | None]:
+        """Bulk form of latest_rights_observation (b12 Stage 0
+        section 5.3): ONE indexed query for all documents,
+        grouped in memory, with the identical per-document
+        tie-break. Used by the graph / report / snapshot paths,
+        which previously issued one full rights query per
+        document (10,000 queries at the largest scale)."""
+        out: dict[str, dict[str, Any] | None] = {
+            did: None for did in saved_document_ids}
+        if not saved_document_ids:
+            return out
+        with self._lock:
+            grouped: dict[str, list[dict[str, Any]]] = {}
+            for i in range(0, len(saved_document_ids), 5000):
+                chunk = saved_document_ids[i:i + 5000]
+                for row in self._conn.execute(
+                        "SELECT * FROM rights_observations"
+                        " WHERE saved_document_id IN ("
+                        + ", ".join("?" for _ in chunk) + ")"
+                        " ORDER BY COALESCE(seq, 0) DESC,"
+                        " observed_at DESC, observation_id DESC",
+                        tuple(chunk)):
+                    d = dict(row)
+                    bucket = grouped.setdefault(d["saved_document_id"], [])
+                    if len(bucket) < 2:
+                        bucket.append(d)
+            for did, rows in grouped.items():
+                out[did] = self._pick_latest_rights(rows)
+            return out
 
     def update_citation_excerpt(self, citation_id: str, excerpt: str) -> None:
         """Store an excerpt text for an existing citation. Used
