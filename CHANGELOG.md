@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.0 — Stable Research Edition
+
+- First stable release of the 1.0.0 line. No new features over
+  v1.0.0rc1: version bump, final regression (§42) and the
+  20-condition release gate (§43) recorded in
+  docs/v1-release-gate.md.
+- Cross-library search across 31 registered libraries,
+  multilingual discovery, original-text verification, citation
+  generation, research workspace with evidence trust states,
+  local semantic search, authority candidates, Evidence Graph,
+  research agent with budgets and stop conditions, investigation
+  plans, counter-evidence search and cited research reports.
+- Honest scope: NLI remains shadow-only (measured Accuracy
+  0.7714 / 35, false-support rate 0.1818); Zotero integration is
+  format-verified only (no real-app verification); the external
+  MCP profile stays experimental and is not for production use
+  (no DNS pinning, no production IdP, ChatGPT Plus route
+  unconfirmed, real-library text transfer disabled by
+  construction). Linux is the only measured OS; Docker could
+  not be run in the verification environment (CI job result
+  used instead); macOS/Windows are documented but unverified
+  on real machines. Paid API calls: 0.
+
 ## 1.0.0rc1 — Release candidate: verification, security, packaging
 
 - Phase B first half (§28/§29/§33/§34): real-path
