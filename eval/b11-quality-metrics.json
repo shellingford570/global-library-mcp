@@ -3,7 +3,7 @@
  "extraction": {
   "cases": 4,
   "per_field_rate": {
-   "subject": 0.0,
+   "subject": 1.0,
    "predicate": "unmeasured",
    "object": "unmeasured",
    "year": 1.0,
