@@ -536,9 +536,19 @@ def structure_claim(statement: str, claim_id: str = "") -> ResearchClaim:
         claim.time = {"years_mentioned": years,
                       "start": min(years), "end": max(years)}
     # Quantity: first bound quantity, kept with its original unit.
+    # b12 Stage 3 (section 21): a calendar quantity (year / month /
+    # day counter) is a TIME mention, not the claim's quantity -
+    # the old first-mention rule made "1890年に…40キロワット"
+    # record quantity=1890年 and lose the power quantity entirely.
+    # Prefer the first non-calendar quantity; when every mention
+    # is calendrical the claim has NO quantity (a year is time,
+    # not a quantity - recording it as one would let the evidence
+    # matcher treat a year match as a quantity match).
     quantities = extract_quantities(statement)
     if quantities:
-        claim.quantity = quantities[0]
+        _non_calendar = [q for q in quantities
+                         if q.get("unit") not in ("年", "月", "日")]
+        claim.quantity = _non_calendar[0] if _non_calendar else None
     # Place: explicit place names only.
     for place in _PLACES:
         if place in statement:
@@ -565,6 +575,36 @@ def structure_claim(statement: str, claim_id: str = "") -> ResearchClaim:
         _m = re.search(r"で([^、。\s]{1,30}?)が", statement)
         if _m and "は" not in _m.group(1) and "も" not in _m.group(1):
             claim.subject = _m.group(1)
+        else:
+            # b12 Stage 3 (section 21): topic-marked subject -
+            # the verbatim span before the topic particle は at
+            # the start of the statement ("発電所は…").  Only a
+            # short leading span with no other particle or time
+            # expression qualifies, so temporal/topic fragments
+            # are not promoted to subjects.
+            # Try every topic-particle position: the span since
+            # the last separator (start / 、/ に / で) before it.
+            for _ha in (i for i, ch in enumerate(statement)
+                        if ch == "は"):
+                _start = max(statement.rfind(sep, 0, _ha)
+                             for sep in ("、", "に", "で")) + 1
+                _span = statement[_start:_ha]
+                if 1 <= len(_span) <= 20 and not any(
+                        p in _span for p in
+                        ("を", "が", "の年", "年", "。", "、", " ")) \
+                        and not any(ch.isdigit() for ch in _span):
+                    claim.subject = _span
+                    break
+    # b12 Stage 3 (section 21): object / predicate from the
+    # accusative surface pattern "<object>を<predicate…>".  Both
+    # spans are copied verbatim; without the explicit を marker
+    # both stay not_extracted (never inferred).
+    _om = re.search(r"(?:^|は|、)([^、。\sは]{1,30}?)を(.{1,40})", statement)
+    if _om and "が" not in _om.group(1):
+        claim.object = _om.group(1)
+        _pred = _om.group(2).strip().rstrip("。")
+        if _pred:
+            claim.predicate = _pred
     claim.qualifiers = [q for q in _QUALIFIERS if q in statement]
     # Predicate/object stay textual: the span after the subject
     # concept's surface, uninterpreted.

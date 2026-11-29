@@ -35,6 +35,13 @@ _COUNTERS = (
     "軒", "戸", "所", "箇所", "町村", "県", "郡", "村", "町", "m", "メートル",
     "km", "キロ", "里", "尺", "間", "坪", "年", "月", "日", "時", "分", "秒",
     "歳", "才", "頁", "ページ", "巻", "冊", "部", "点", "種", "等", "級",
+    # b12 Stage 3 (section 21): physical power units.  Without
+    # these, a quantity like "120キロワット" or "40 kW" was
+    # extracted with unit=None, so the unit field of a structured
+    # claim could never be measured as extracted.  Longest forms
+    # are matched first by _counter_at's length sort, so
+    # キロワット wins over キロ.
+    "キロワット", "メガワット", "ワット", "kW", "MW", "馬力",
 )
 
 
@@ -81,7 +88,13 @@ def extract_quantities(text: str) -> list[dict[str, Any]]:
     occupied: list[tuple[int, int]] = []
 
     def _counter_at(end: int) -> str | None:
-        tail = normalized[end:end + 3]
+        # b12 Stage 3: the window must cover the longest counter
+        # (キロワット / メガワット, 5 chars) - a 3-char window
+        # truncated them to キロ / nothing - and one separating
+        # space ("40 kW") is allowed before the counter.
+        tail = normalized[end:end + 7]
+        if tail.startswith(" "):
+            tail = tail[1:]
         for counter in sorted(_COUNTERS, key=len, reverse=True):
             if tail.startswith(counter):
                 return counter

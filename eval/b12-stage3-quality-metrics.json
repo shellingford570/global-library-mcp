@@ -1,0 +1,207 @@
+{
+ "fixture": "synthetic statements authored for b12 Stage 3 (section 21) by the development agent; labels are the author's surface reading of each invented statement (agent_assigned, not human annotation, not source-confirmed). Statements are invented examples in the style of the b11 fixtures; no real document is quoted.",
+ "extraction": {
+  "cases": 16,
+  "per_field_rate": {
+   "subject": 0.8889,
+   "predicate": 1.0,
+   "object": 1.0,
+   "event": 1.0,
+   "year": 1.0,
+   "place": 1.0,
+   "quantity": 1.0,
+   "unit": 1.0,
+   "negation": 1.0,
+   "condition": 1.0,
+   "attribution": 1.0,
+   "modality": 1.0,
+   "uncertainty": 1.0
+  },
+  "per_field_counts": {
+   "subject": {
+    "hit": 8,
+    "of": 9
+   },
+   "predicate": {
+    "hit": 3,
+    "of": 3
+   },
+   "object": {
+    "hit": 3,
+    "of": 3
+   },
+   "event": {
+    "hit": 3,
+    "of": 3
+   },
+   "year": {
+    "hit": 7,
+    "of": 7
+   },
+   "place": {
+    "hit": 4,
+    "of": 4
+   },
+   "quantity": {
+    "hit": 5,
+    "of": 5
+   },
+   "unit": {
+    "hit": 5,
+    "of": 5
+   },
+   "negation": {
+    "hit": 3,
+    "of": 3
+   },
+   "condition": {
+    "hit": 2,
+    "of": 2
+   },
+   "attribution": {
+    "hit": 1,
+    "of": 1
+   },
+   "modality": {
+    "hit": 2,
+    "of": 2
+   },
+   "uncertainty": {
+    "hit": 1,
+    "of": 1
+   }
+  },
+  "fields_without_labelled_cases": [],
+  "original_statement_preservation_rate": 1.0,
+  "rows": [
+   {
+    "case_id": "s3-claim-01",
+    "fields": {
+     "event": true,
+     "place": true,
+     "subject": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-02",
+    "fields": {
+     "object": true,
+     "place": true,
+     "predicate": true,
+     "quantity": true,
+     "subject": false,
+     "unit": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-03",
+    "fields": {
+     "event": true,
+     "negation": true,
+     "subject": true
+    }
+   },
+   {
+    "case_id": "s3-claim-04",
+    "fields": {
+     "condition": true
+    }
+   },
+   {
+    "case_id": "s3-claim-05",
+    "fields": {
+     "attribution": true,
+     "place": true,
+     "subject": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-06",
+    "fields": {
+     "quantity": true,
+     "uncertainty": true,
+     "unit": true
+    }
+   },
+   {
+    "case_id": "s3-claim-07",
+    "fields": {
+     "quantity": true,
+     "unit": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-08",
+    "fields": {
+     "object": true,
+     "predicate": true,
+     "subject": true
+    }
+   },
+   {
+    "case_id": "s3-claim-09",
+    "fields": {
+     "place": true,
+     "subject": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-10",
+    "fields": {
+     "quantity": true,
+     "subject": true,
+     "unit": true
+    }
+   },
+   {
+    "case_id": "s3-claim-11",
+    "fields": {
+     "negation": true,
+     "object": true,
+     "predicate": true
+    }
+   },
+   {
+    "case_id": "s3-claim-12",
+    "fields": {
+     "modality": true
+    }
+   },
+   {
+    "case_id": "s3-claim-13",
+    "fields": {
+     "quantity": true,
+     "subject": true,
+     "unit": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-14",
+    "fields": {
+     "condition": true
+    }
+   },
+   {
+    "case_id": "s3-claim-15",
+    "fields": {
+     "negation": true,
+     "year": true
+    }
+   },
+   {
+    "case_id": "s3-claim-16",
+    "fields": {
+     "event": true,
+     "modality": true,
+     "subject": true
+    }
+   }
+  ]
+ }
+}
