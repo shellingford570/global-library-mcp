@@ -303,6 +303,9 @@ class WorkspaceWebRuntime:
         self._ops_inflight = 0
         self._backups: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._backup_lock = threading.Lock()
+        # b12 Stage 1: research-agent stop signals, shared across
+        # the per-request WorkspaceApi instances (plan_id -> Event).
+        self.agent_stops: dict[str, threading.Event] = {}
         self._scan_backups()
 
     # -- operation quiescence (b8 section 2) --------------------------------
@@ -1327,6 +1330,97 @@ class WorkspaceApi:
                       "assessments": assessments,
                       "original_refetched": False})
                 return
+            # -- b12 Stage 1: research agent plans (sections 7-14) -----
+            if sub == "plans":
+                from global_library_mcp.research_agent import (
+                    PlanError, ResearchOrchestrator,
+                    build_integrated_report, plan_view, validate_plan)
+                if len(parts) == 4 and method == "POST":
+                    body = self.read_json(handler)
+                    try:
+                        payload = validate_plan(body)
+                    except PlanError as exc:
+                        raise ApiError(422, str(exc))
+                    row = store.create_research_plan(pid, payload)
+                    send({"plan": plan_view(row)}, 201)
+                    return
+                if len(parts) == 4 and method == "GET":
+                    send({"plans": [plan_view(r) for r in
+                                    store.list_research_plans(pid)]})
+                    return
+                if len(parts) >= 5:
+                    plan_id = parts[4]
+                    row = store.get_research_plan(plan_id)
+                    if row is None or row["project_id"] != pid:
+                        raise ApiError(404, "research plan not found")
+                    if len(parts) == 5 and method == "GET":
+                        send({"plan": plan_view(row),
+                              "tasks": store.list_research_tasks(plan_id)})
+                        return
+                    if len(parts) == 5 and method == "PUT":
+                        if row["execution_state"] == "running":
+                            raise ApiError(409, "plan is running; stop it before editing")
+                        body = self.read_json(handler)
+                        merged = {**(row.get("payload") or {}), **body}
+                        try:
+                            payload = validate_plan(merged)
+                        except PlanError as exc:
+                            raise ApiError(422, str(exc))
+                        if not store.update_research_plan_payload(plan_id, payload):
+                            raise ApiError(409, "plan is running; stop it before editing")
+                        send({"plan": plan_view(
+                            store.get_research_plan(plan_id))})
+                        return
+                    if len(parts) == 6 and parts[5] == "report" and method == "GET":
+                        send(build_integrated_report(store, row))
+                        return
+                    if len(parts) == 6 and parts[5] == "stop" and method == "POST":
+                        self.read_json(handler)
+                        event = self.ws.agent_stops.get(plan_id)
+                        if event is not None:
+                            event.set()
+                            send({"plan_id": plan_id, "stop_requested": True,
+                                  "note": "the running investigation stops "
+                                          "at the next task boundary; "
+                                          "completed tasks stay completed"})
+                            return
+                        if row["execution_state"] == "running":
+                            # No live runner in THIS process (e.g.
+                            # after a restart): record the stop so
+                            # nothing resumes it implicitly.
+                            store.set_plan_execution(
+                                plan_id, execution_state="stopped",
+                                stop_reason="user_stop")
+                            send({"plan_id": plan_id, "stop_requested": True,
+                                  "note": "no live runner; stop recorded"})
+                            return
+                        send({"plan_id": plan_id, "stop_requested": False,
+                              "execution_state": row["execution_state"]})
+                        return
+                    if len(parts) == 6 and parts[5] in ("execute", "resume") \
+                            and method == "POST":
+                        self.read_json(handler)
+                        if row["execution_state"] == "completed" \
+                                and parts[5] == "execute":
+                            send({"plan": plan_view(row),
+                                  "tasks": store.list_research_tasks(plan_id),
+                                  "note": "already completed; nothing re-run"})
+                            return
+                        event = threading.Event()
+                        self.ws.agent_stops[plan_id] = event
+                        orchestrator = ResearchOrchestrator(
+                            store, self.runtime.service)
+                        try:
+                            result = self.runtime.run(
+                                orchestrator.execute(plan_id, stop_event=event),
+                                timeout=1900)
+                        except PlanError as exc:
+                            raise ApiError(409, str(exc))
+                        finally:
+                            self.ws.agent_stops.pop(plan_id, None)
+                        send(result)
+                        return
+                raise ApiError(404, "research plan route not found")
             raise ApiError(404, "research route not found")
         raise ApiError(404, "workspace route not found")
 
