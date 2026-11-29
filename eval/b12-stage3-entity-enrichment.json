@@ -1,0 +1,2264 @@
+{
+ "overlay_for": "b11-research-validation",
+ "dataset_sha256": "5a5b50bf2c01b129fb0637d50f644bc94e8e1e487b304e47869256b0dbc452aa",
+ "created": "2026-11-29",
+ "method": "see eval/b12_stage3_enrichment.py docstring",
+ "case_count": 84,
+ "cases": [
+  {
+   "case_id": "b11-carry-b10-auth-002",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Immanuel Kant' is a name form of GND-verified author:kant"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-006",
+   "add_entities": {
+    "persons": [
+     "author:darwin-erasmus"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Erasmus Darwin' is a name form of GND-verified author:darwin-erasmus"
+   ],
+   "authority": {
+    "author_id": "author:darwin-erasmus",
+    "gnd": "118671049",
+    "source_url": "https://lobid.org/gnd/118671049.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-010",
+   "add_entities": {
+    "persons": [
+     "author:weber-max"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Max Weber' is a name form of GND-verified author:weber-max"
+   ],
+   "authority": {
+    "author_id": "author:weber-max",
+    "gnd": "118629743",
+    "source_url": "https://lobid.org/gnd/118629743.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-011",
+   "add_entities": {
+    "persons": [
+     "author:weber-alfred"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Alfred Weber' is a name form of GND-verified author:weber-alfred"
+   ],
+   "authority": {
+    "author_id": "author:weber-alfred",
+    "gnd": "118765787",
+    "source_url": "https://lobid.org/gnd/118765787.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-018",
+   "add_entities": {
+    "persons": [
+     "author:soseki"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '夏目漱石' is a name form of GND-verified author:soseki"
+   ],
+   "authority": {
+    "author_id": "author:soseki",
+    "gnd": "118785737",
+    "source_url": "https://lobid.org/gnd/118785737.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-007",
+   "add_entities": {
+    "persons": [
+     "author:marx"
+    ],
+    "works": [
+     "work:das-kapital"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Karl Marx' is a name form of GND-verified author:marx",
+    "dataset work slug 'marx-kapital' = work:das-kapital"
+   ],
+   "authority": {
+    "author_id": "author:marx",
+    "gnd": "118578537",
+    "source_url": "https://lobid.org/gnd/118578537.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-009",
+   "add_entities": {
+    "persons": [
+     "author:marx"
+    ],
+    "works": [
+     "work:das-kapital"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'marx-kapital' = work:das-kapital"
+   ],
+   "authority": {
+    "author_id": "author:marx",
+    "gnd": "118578537",
+    "source_url": "https://lobid.org/gnd/118578537.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-010",
+   "add_entities": {
+    "persons": [
+     "author:smith-adam"
+    ],
+    "works": [
+     "work:wealth-of-nations"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Adam Smith' is a name form of GND-verified author:smith-adam",
+    "dataset work slug 'smith-wealth' = work:wealth-of-nations"
+   ],
+   "authority": {
+    "author_id": "author:smith-adam",
+    "gnd": "118615033",
+    "source_url": "https://lobid.org/gnd/118615033.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-011",
+   "add_entities": {
+    "persons": [
+     "author:smith-adam"
+    ],
+    "works": [
+     "work:wealth-of-nations"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'smith-wealth' = work:wealth-of-nations"
+   ],
+   "authority": {
+    "author_id": "author:smith-adam",
+    "gnd": "118615033",
+    "source_url": "https://lobid.org/gnd/118615033.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-012",
+   "add_entities": {
+    "persons": [
+     "author:smith-adam"
+    ],
+    "works": [
+     "work:wealth-of-nations"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'smith-wealth' = work:wealth-of-nations"
+   ],
+   "authority": {
+    "author_id": "author:smith-adam",
+    "gnd": "118615033",
+    "source_url": "https://lobid.org/gnd/118615033.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-030",
+   "add_entities": {
+    "persons": [
+     "author:hugo"
+    ],
+    "works": [
+     "work:les-miserables"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'hugo-miserables' = work:les-miserables"
+   ],
+   "authority": {
+    "author_id": "author:hugo",
+    "gnd": "118554654",
+    "source_url": "https://lobid.org/gnd/118554654.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-mult-002",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:steam-engine"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'steam_engine' exact-matches concept:steam-engine"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-004",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:steam-engine"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'steam_engine' exact-matches concept:steam-engine"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-009",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:railway"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'railway' exact-matches concept:railway"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-012",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:railway"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'railway' exact-matches concept:railway"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-014",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:printing"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'printing' exact-matches concept:printing"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-016",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:printing"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'printing' exact-matches concept:printing"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-028",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:telegraph"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'telegraph' exact-matches concept:telegraph"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-edit-001",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-A"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-A'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-004",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:darwin-origin-6"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'darwin-origin-6'"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-025",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:newton-principia-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'newton-principia-1'"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-029",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-A"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-A'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-003",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Charles Darwin' is a name form of GND-verified author:darwin",
+    "expect.known_work 'On the Origin of Species' matches lexicon work:origin-of-species"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-004",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Charles Darwin' is a name form of GND-verified author:darwin"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-005",
+   "add_entities": {
+    "persons": [
+     "author:darwin-erasmus"
+    ],
+    "works": [
+     "work:zoonomia"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Erasmus Darwin' is a name form of GND-verified author:darwin-erasmus",
+    "expect.known_work 'Zoonomia' matches lexicon work:zoonomia"
+   ],
+   "authority": {
+    "author_id": "author:darwin-erasmus",
+    "gnd": "118671049",
+    "source_url": "https://lobid.org/gnd/118671049.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-008",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Isaac Newton' is a name form of GND-verified author:newton"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-009",
+   "add_entities": {
+    "persons": [
+     "author:weber-max"
+    ],
+    "works": [
+     "work:protestant-ethic"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Max Weber' is a name form of GND-verified author:weber-max",
+    "expect.known_work 'Die protestantische Ethik' matches lexicon work:protestant-ethic"
+   ],
+   "authority": {
+    "author_id": "author:weber-max",
+    "gnd": "118629743",
+    "source_url": "https://lobid.org/gnd/118629743.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-014",
+   "add_entities": {
+    "persons": [
+     "author:rousseau"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Jean-Jacques Rousseau' is a name form of GND-verified author:rousseau"
+   ],
+   "authority": {
+    "author_id": "author:rousseau",
+    "gnd": "118603426",
+    "source_url": "https://lobid.org/gnd/118603426.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-019",
+   "add_entities": {
+    "persons": [
+     "author:ogai"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '森鷗外' is a name form of GND-verified author:ogai"
+   ],
+   "authority": {
+    "author_id": "author:ogai",
+    "gnd": "118736957",
+    "source_url": "https://lobid.org/gnd/118736957.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-003",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'kant-kritik' = work:kritik-reinen-vernunft"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-004",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Charles Darwin' is a name form of GND-verified author:darwin",
+    "dataset work slug 'darwin-origin' = work:origin-of-species"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-006",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'darwin-origin' = work:origin-of-species"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-008",
+   "add_entities": {
+    "persons": [
+     "author:marx"
+    ],
+    "works": [
+     "work:das-kapital"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'marx-kapital' = work:das-kapital"
+   ],
+   "authority": {
+    "author_id": "author:marx",
+    "gnd": "118578537",
+    "source_url": "https://lobid.org/gnd/118578537.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-013",
+   "add_entities": {
+    "persons": [
+     "author:rousseau"
+    ],
+    "works": [
+     "work:contrat-social"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Jean-Jacques Rousseau' is a name form of GND-verified author:rousseau",
+    "dataset work slug 'rousseau-contrat' = work:contrat-social"
+   ],
+   "authority": {
+    "author_id": "author:rousseau",
+    "gnd": "118603426",
+    "source_url": "https://lobid.org/gnd/118603426.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-014",
+   "add_entities": {
+    "persons": [
+     "author:rousseau"
+    ],
+    "works": [
+     "work:contrat-social"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'rousseau-contrat' = work:contrat-social"
+   ],
+   "authority": {
+    "author_id": "author:rousseau",
+    "gnd": "118603426",
+    "source_url": "https://lobid.org/gnd/118603426.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-015",
+   "add_entities": {
+    "persons": [
+     "author:rousseau"
+    ],
+    "works": [
+     "work:contrat-social"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'rousseau-contrat' = work:contrat-social"
+   ],
+   "authority": {
+    "author_id": "author:rousseau",
+    "gnd": "118603426",
+    "source_url": "https://lobid.org/gnd/118603426.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-019",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Johann Wolfgang von Goethe' is a name form of GND-verified author:goethe",
+    "dataset work slug 'goethe-faust' = work:faust"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-021",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'goethe-faust' = work:faust"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-022",
+   "add_entities": {
+    "persons": [
+     "author:dostoevsky"
+    ],
+    "works": [
+     "work:crime-and-punishment"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Fyodor Dostoevsky' is a name form of GND-verified author:dostoevsky",
+    "dataset work slug 'dostoevsky-crime' = work:crime-and-punishment"
+   ],
+   "authority": {
+    "author_id": "author:dostoevsky",
+    "gnd": "118527053",
+    "source_url": "https://lobid.org/gnd/118527053.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-024",
+   "add_entities": {
+    "persons": [
+     "author:dostoevsky"
+    ],
+    "works": [
+     "work:crime-and-punishment"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'dostoevsky-crime' = work:crime-and-punishment"
+   ],
+   "authority": {
+    "author_id": "author:dostoevsky",
+    "gnd": "118527053",
+    "source_url": "https://lobid.org/gnd/118527053.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-025",
+   "add_entities": {
+    "persons": [
+     "author:tolstoy"
+    ],
+    "works": [
+     "work:war-and-peace"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Leo Tolstoy' is a name form of GND-verified author:tolstoy",
+    "dataset work slug 'tolstoy-war' = work:war-and-peace"
+   ],
+   "authority": {
+    "author_id": "author:tolstoy",
+    "gnd": "11864291X",
+    "source_url": "https://lobid.org/gnd/11864291X.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-026",
+   "add_entities": {
+    "persons": [
+     "author:tolstoy"
+    ],
+    "works": [
+     "work:war-and-peace"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'tolstoy-war' = work:war-and-peace"
+   ],
+   "authority": {
+    "author_id": "author:tolstoy",
+    "gnd": "11864291X",
+    "source_url": "https://lobid.org/gnd/11864291X.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-027",
+   "add_entities": {
+    "persons": [
+     "author:tolstoy"
+    ],
+    "works": [
+     "work:war-and-peace"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'tolstoy-war' = work:war-and-peace"
+   ],
+   "authority": {
+    "author_id": "author:tolstoy",
+    "gnd": "11864291X",
+    "source_url": "https://lobid.org/gnd/11864291X.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-028",
+   "add_entities": {
+    "persons": [
+     "author:hugo"
+    ],
+    "works": [
+     "work:les-miserables"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Victor Hugo' is a name form of GND-verified author:hugo",
+    "dataset work slug 'hugo-miserables' = work:les-miserables"
+   ],
+   "authority": {
+    "author_id": "author:hugo",
+    "gnd": "118554654",
+    "source_url": "https://lobid.org/gnd/118554654.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-029",
+   "add_entities": {
+    "persons": [
+     "author:hugo"
+    ],
+    "works": [
+     "work:les-miserables"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'hugo-miserables' = work:les-miserables"
+   ],
+   "authority": {
+    "author_id": "author:hugo",
+    "gnd": "118554654",
+    "source_url": "https://lobid.org/gnd/118554654.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-mult-003",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:steam-engine"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'steam_engine' exact-matches concept:steam-engine"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-011",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:railway"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'railway' exact-matches concept:railway"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-013",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:printing"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'printing' exact-matches concept:printing"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-025",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:telegraph"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'telegraph' exact-matches concept:telegraph"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-026",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:telegraph"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'telegraph' exact-matches concept:telegraph"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-edit-002",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-B"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-B'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-003",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:darwin-origin-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'darwin-origin-1'"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-008",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:goethe-faust-2"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'goethe-faust-2'"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-021",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-A"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-A'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-022",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-B"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-B'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-024",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:darwin-origin-6"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'darwin-origin-6'"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-026",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:newton-principia-3"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'newton-principia-3'"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-027",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:goethe-faust-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'goethe-faust-1'"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-030",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:kant-kritik-B"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'kant-kritik-B'"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-001",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Immanuel Kant' is a name form of GND-verified author:kant",
+    "expect.known_work 'Kritik der reinen Vernunft' matches lexicon work:kritik-reinen-vernunft"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-007",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Isaac Newton' is a name form of GND-verified author:newton",
+    "expect.known_work 'Philosophiæ Naturalis Principia Mathematica' matches lexicon work:principia"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-012",
+   "add_entities": {
+    "persons": [
+     "author:weber-alfred"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Alfred Weber' is a name form of GND-verified author:weber-alfred"
+   ],
+   "authority": {
+    "author_id": "author:weber-alfred",
+    "gnd": "118765787",
+    "source_url": "https://lobid.org/gnd/118765787.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-013",
+   "add_entities": {
+    "persons": [
+     "author:rousseau"
+    ],
+    "works": [
+     "work:contrat-social"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Jean-Jacques Rousseau' is a name form of GND-verified author:rousseau",
+    "expect.known_work 'Du contrat social' matches lexicon work:contrat-social"
+   ],
+   "authority": {
+    "author_id": "author:rousseau",
+    "gnd": "118603426",
+    "source_url": "https://lobid.org/gnd/118603426.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-015",
+   "add_entities": {
+    "persons": [
+     "author:fukuzawa"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '福澤諭吉' is a name form of GND-verified author:fukuzawa"
+   ],
+   "authority": {
+    "author_id": "author:fukuzawa",
+    "gnd": "118952633",
+    "source_url": "https://lobid.org/gnd/118952633.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-016",
+   "add_entities": {
+    "persons": [
+     "author:fukuzawa"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '福澤諭吉' is a name form of GND-verified author:fukuzawa"
+   ],
+   "authority": {
+    "author_id": "author:fukuzawa",
+    "gnd": "118952633",
+    "source_url": "https://lobid.org/gnd/118952633.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-017",
+   "add_entities": {
+    "persons": [
+     "author:soseki"
+    ],
+    "works": [
+     "work:wagahai"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '夏目漱石' is a name form of GND-verified author:soseki",
+    "expect.known_work '吾輩は猫である' matches lexicon work:wagahai"
+   ],
+   "authority": {
+    "author_id": "author:soseki",
+    "gnd": "118785737",
+    "source_url": "https://lobid.org/gnd/118785737.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-auth-020",
+   "add_entities": {
+    "persons": [
+     "author:ogai"
+    ],
+    "works": [],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author '森鷗外' is a name form of GND-verified author:ogai"
+   ],
+   "authority": {
+    "author_id": "author:ogai",
+    "gnd": "118736957",
+    "source_url": "https://lobid.org/gnd/118736957.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-001",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Immanuel Kant' is a name form of GND-verified author:kant",
+    "dataset work slug 'kant-kritik' = work:kritik-reinen-vernunft"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-002",
+   "add_entities": {
+    "persons": [
+     "author:kant"
+    ],
+    "works": [
+     "work:kritik-reinen-vernunft"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'kant-kritik' = work:kritik-reinen-vernunft"
+   ],
+   "authority": {
+    "author_id": "author:kant",
+    "gnd": "118559796",
+    "source_url": "https://lobid.org/gnd/118559796.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-005",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'darwin-origin' = work:origin-of-species"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-016",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "expect.author 'Isaac Newton' is a name form of GND-verified author:newton",
+    "dataset work slug 'newton-principia' = work:principia"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-017",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'newton-principia' = work:principia"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-018",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'newton-principia' = work:principia"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-020",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'goethe-faust' = work:faust"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-orig-023",
+   "add_entities": {
+    "persons": [
+     "author:dostoevsky"
+    ],
+    "works": [
+     "work:crime-and-punishment"
+    ],
+    "concepts": [],
+    "documents": [],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset work slug 'dostoevsky-crime' = work:crime-and-punishment"
+   ],
+   "authority": {
+    "author_id": "author:dostoevsky",
+    "gnd": "118527053",
+    "source_url": "https://lobid.org/gnd/118527053.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-mult-001",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:steam-engine"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'steam_engine' exact-matches concept:steam-engine"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-010",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:railway"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'railway' exact-matches concept:railway"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-015",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:printing"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'printing' exact-matches concept:printing"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-mult-027",
+   "add_entities": {
+    "persons": [],
+    "works": [],
+    "concepts": [
+     "concept:telegraph"
+    ],
+    "documents": [],
+    "source_families": []
+   },
+   "basis": [
+    "concept slug 'telegraph' exact-matches concept:telegraph"
+   ],
+   "authority": null
+  },
+  {
+   "case_id": "b11-carry-b10-edit-005",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:newton-principia-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'newton-principia-1'"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-006",
+   "add_entities": {
+    "persons": [
+     "author:newton"
+    ],
+    "works": [
+     "work:principia"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:newton-principia-3"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'newton-principia-3'"
+   ],
+   "authority": {
+    "author_id": "author:newton",
+    "gnd": "118587544",
+    "source_url": "https://lobid.org/gnd/118587544.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-007",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:goethe-faust-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'goethe-faust-1'"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-023",
+   "add_entities": {
+    "persons": [
+     "author:darwin"
+    ],
+    "works": [
+     "work:origin-of-species"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:darwin-origin-1"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'darwin-origin-1'"
+   ],
+   "authority": {
+    "author_id": "author:darwin",
+    "gnd": "118523813",
+    "source_url": "https://lobid.org/gnd/118523813.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  },
+  {
+   "case_id": "b11-carry-b10-edit-028",
+   "add_entities": {
+    "persons": [
+     "author:goethe"
+    ],
+    "works": [
+     "work:faust"
+    ],
+    "concepts": [],
+    "documents": [
+     "edition:goethe-faust-2"
+    ],
+    "source_families": [
+     "gnd"
+    ]
+   },
+   "basis": [
+    "dataset edition identifier 'goethe-faust-2'"
+   ],
+   "authority": {
+    "author_id": "author:goethe",
+    "gnd": "118540238",
+    "source_url": "https://lobid.org/gnd/118540238.html",
+    "checked_at": "2026-11-29",
+    "checked_fields": [
+     "preferredName",
+     "dateOfBirth"
+    ]
+   }
+  }
+ ]
+}
