@@ -1,7 +1,7 @@
 # 最終化ステータス
 
 - 現在のPhase: B（v1.0.0rc1）前半: 実経路検証・研究シナリオ・性能・データ保護
-- 現在のStage: Phase B 開始（2026-11-29）。release/v1.0.0rc1 ブランチ作成、version 1.0.0rc1。§28実経路検証・§29シナリオA〜L・§33性能・§34データ保護を実施中
+- 現在のStage: Phase B 前半完了（2026-11-29）。§28実経路検証・§29シナリオA〜L・§33性能・§34データ保護を実施し docs/rc1-verification.md に記録。進捗 2,277ms→18.5ms で§33目標（2s以下）を達成。pytest 859件/失敗0/skip0、外部セキュリティ164/164、Playwright 25/25。未達: Zotero実機検証、復元失敗ロールバック専用実測、上流状態（NDLページ500・Finna切断・Gallica 403等）は不変。次は Phase B 後半
 - 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
 - ブランチ: release/v1.0.0rc1（起点 master 09111b7f7a4df83d62c453a8d277e0374e45ce7a、v1.0.0b12）
 - 完了済み項目:

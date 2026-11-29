@@ -1,0 +1,40 @@
+{
+ "environment": "this VM (1.5 shared CPU class)",
+ "minilm": {
+  "present": true,
+  "load_ms": 3263.5,
+  "embed_20_texts": {
+   "median_ms": 72.8,
+   "runs": [
+    169.9,
+    55.5,
+    72.8
+   ]
+  },
+  "rss_mb_after": 532.8
+ },
+ "nli": {
+  "present": true,
+  "load_ms": 13660.7,
+  "predict_one_pair": {
+   "median_ms": 409.1,
+   "runs": [
+    949.4,
+    409.1,
+    26.2
+   ]
+  },
+  "rss_mb_after": 1287.2
+ },
+ "concurrent_1000docs": {
+  "wall_ms": 777.0,
+  "per_op_ms": {
+   "progress": 10.8,
+   "report": 736.9,
+   "progress2": 736.9,
+   "graph": 775.9
+  },
+  "errors": [],
+  "peak_rss_mb": 1301.9
+ }
+}
