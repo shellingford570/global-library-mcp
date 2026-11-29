@@ -1,6 +1,20 @@
 # Implementation status
 
-Last updated: 2026-11-29 (branch `feat/research-agent-b12`, b12 Stage 4-5 applied).
+Last updated: 2026-11-29 (branch `feat/research-agent-b12`, b12 Stage 6 / release).
+
+## b12 Stage 6 addendum (2026-11-29)
+
+- Version 1.0.0b12. Developer self-review completed (NOT an
+  independent human security audit): plan/task/artefact
+  forgery, fake independence review ids, rights reflection
+  into graph/report/export/agent results, agent and graph
+  resource caps, and unverified-data promotion were probed;
+  no P0/P1 defect was found; 6 new regression pins in
+  tests/test_b12_stage6.py. See docs/b12-release-review.md.
+- NLI note corrected from b11: the specified model WAS
+  acquired in b12 Stage 2 under the stated conditions and
+  evaluated locally; it remains shadow-only and excluded
+  from defaults (accuracy 0.7714 / 35, false-support 0.1818).
 
 ## b12 Stage 4-5 addendum (2026-11-29)
 
@@ -29,7 +43,7 @@ service or a full local test; **not implemented** = absent by design or pending.
 | Artefact/evidence trust boundaries | implemented, verified | Schema v5 research_artefacts table; registry-issued evidence tokens; forged promotions 0 (docs/b11-b10-regression-hardening.md) |
 | b11 evaluation set | implemented | 294 cases, section-19 provenance, grouped splits overlap 0; human evaluation 0 (docs/b11-dataset-design.md) |
 | Human review package | implemented, unused | Blind CSV + local HTML; agreement unmeasured - no reviewers (docs/b11-human-review.md) |
-| NLI | design only | No model downloaded; synthetic backend + shadow contract; approval proposal pending (docs/b11-nli-model-selection.md) |
+| NLI | design only (b11); acquired + shadow-evaluated in b12 | b11: no model downloaded. b12 Stage 2 supersedes: specified model acquired under conditions, shadow-only, excluded from defaults (docs/b12-stage2-nli.md) |
 | Evidence Graph | implemented, verified | Trusted inputs only, rebuilt per read, caps 2000/5000 (docs/b11-evidence-graph.md) |
 | Synthesis + reports | implemented, verified | Template-based; Markdown+JSON reports with reproducibility fields (docs/b11-research-report.md) |
 | Research Web API/UI | implemented, verified | Workspace boundary; real-HTTP journey tests (docs/b11-workspace-integration.md) |

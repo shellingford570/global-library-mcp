@@ -193,7 +193,7 @@ def _snapshot_id(store: Any, project_id: str) -> str:
         "arts": sorted(art_norm(a) for a in arts),
         "policies": [EVIDENCE_POLICY_VERSION, RIGHTS_POLICY_VERSION,
                      REPORT_SCHEMA_VERSION],
-        "settings": {"code_version": "1.0.0b11",
+        "settings": {"code_version": "1.0.0b12",
                      "ranking_mode": "not_applicable",
                      "model_id": None},
     }, sort_keys=True, default=str, ensure_ascii=False)
@@ -218,7 +218,7 @@ def _aggregate_state(rows: list[dict[str, Any]]) -> str:
 
 
 def generate_research_report(store: Any, project_id: str, *,
-                             code_version: str = "1.0.0b11",
+                             code_version: str = "1.0.0b12",
                              git_commit: str = "") -> dict[str, Any]:
     """Build a research report (Markdown + JSON) for a project.
 

@@ -1,7 +1,7 @@
 # 最終化ステータス
 
 - 現在のPhase: A（v1.0.0b12）
-- 現在のStage: Stage 5 完了（§22〜§25 能力表・上流再確認・研究UI・Zotero判断）。次は Stage 6
+- 現在のStage: Stage 6 完了（§26・§50 自己レビュー・回帰・b12リリース）。Phase A 完了、次は Phase B
 - 起点: master 64b9b828cd500edaeb6823f54db4ef65d4c91269（v1.0.0b11）
 - ブランチ: feat/research-agent-b12
 - 完了済み項目:
@@ -106,13 +106,29 @@
   （導入は管理者権限が必要で許可範囲外）→ 形式検証済み・
   実機未検証として証拠付きで記録。回帰: pytest 831件
   （825 + 新規6）/ 失敗0 / skip0、セキュリティ 164/164。
-- 未完了項目: Stage 6、Phase B、Phase C
+- Stage 6（§26・§50）: 開発者自己レビュー（独立した人間の
+  監査ではない）を実施。計画/タスク/成果物の信頼偽造、
+  偽の独立性レビューID、権利の現在状態のグラフ/レポート/
+  エクスポート/エージェント結果への反映、エージェントと
+  グラフの資源上限、未検証データの昇格を再現プローブで
+  確認し、P0/P1 の新規欠陥は発見なし。新規回帰テスト6件
+  （tests/test_b12_stage6.py）で固定。バージョンを
+  1.0.0b12 へ更新し、CHANGELOG/README/README.ja/
+  implementation-status を実態へ更新。回帰: pytest 837件
+  （831 + 新規6）/ 失敗0 / skip0、外部セキュリティ
+  164/164、Playwright 検索17+ワークスペース6+研究1+
+  エージェント1（全て合格・skip 0）。検索品質は同一条件で
+  再測定し Stage 3 と全指標一致（b6 fixed 0.9167 /
+  challenge 1.0000 / b8 Standard 0.7667 / 異言語 0.7500 /
+  service Quick 0.5333 / Standard 0.8667）。詳細:
+  docs/b12-release-review.md
+- 未完了項目: Phase B、Phase C
 - 最終コミット: （本書のコミットで更新）
 - PR: 未作成
 - CI: ブランチCIは push により実行（結果は別途確認）
 - 失敗内容: なし
-- 次の作業: Stage 6
-- リリース判定: 未判定
+- 次の作業: Phase B（本Stageでは進まない）
+- リリース判定: b12 は Pre-release 可（自己レビューでP0/P1なし、全必須回帰 skip 0 で成功、検索品質はStage 3と同一）。詳細は docs/b12-release-review.md
 - 残存問題: 進捗 2,277ms は Phase B 努力目標 2s を僅かに
   超過。登録済み独立性レビューは通常 0 件（発行経路は
   Stage 1 以降）。NLIは取得・shadow評価済みだが既定除外

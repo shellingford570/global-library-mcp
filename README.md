@@ -136,6 +136,39 @@ Enterprise/Edu and read/fetch connections for Pro, with no
 documented custom-MCP route for Plus. See
 docs/b9-external-mcp-readiness.md.
 
+### Research Agent & Investigation Orchestration (1.0.0b12)
+
+b12 adds a local research agent on top of the b11 trust layer.
+Research plans are stored in dedicated server-managed tables
+(workspace schema v7): execution state and the consumed-budget
+ledger are server columns the caller cannot write, plan payloads
+follow a closed field set, and budget overrides may only LOWER
+the mode ceilings (Quick 30 requests / no original fetching,
+Standard 80, Deep 80 plus counterevidence). One HttpBudget is
+shared by the whole investigation, with task, time, follow-up,
+retry, concurrency and saved-item caps, no-progress and
+user stops, crash-resume without re-running completed tasks,
+counterevidence searches (a candidate never proves a claim
+wrong), gap analysis whose suggestions are always
+existence="unconfirmed", injection screening of ingested text
+(flags only; control flow never changes), and an integrated
+report that refuses a definitive conclusion when no claim has
+candidate-level support. The workspace UI gained agent and
+settings tabs. Stage 0 also removed admitted-state generation
+from saved citations alone, made independence require a
+registered review, and sped up large graphs (10,000 documents:
+graph about 0.34 s, report about 6.9 s, RSS about 190 MB).
+The specified NLI model was acquired under the stated
+conditions and evaluated locally (accuracy 0.7714 on 35 cases,
+false-support rate 0.1818): it stays SHADOW-ONLY and is excluded
+from the default configuration. Human evaluation remains 0,
+Zotero real-app verification was not achieved (the official
+binary cannot load on the development VM), the Kant original's
+ranking remains unstable, and one Quick case (F14) regressed
+even as service Quick Recall@10 improved 0.4667 to 0.5333.
+Full record: docs/b12-stage0.md through docs/b12-stage4-5.md
+and docs/b12-release-review.md.
+
 ### Research Validation & Knowledge Synthesis (1.0.0b11)
 
 b11 validates the research layer built through b10. Research
