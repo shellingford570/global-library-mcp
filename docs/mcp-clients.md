@@ -205,3 +205,82 @@ docs/secure-mcp-tunnel.md. **Not connected**: no tunnel has
 been created and no ChatGPT connection has been made; both
 need separate approval. Local clients (Claude Code etc.)
 keep using stdio with the full/research profiles as before.
+
+## rc1 (§32): client-by-client routes, re-checked 2026-11-29
+
+Checked against official documentation on 2026-11-29. Only
+routes the vendors document are listed; anything else is
+marked unconfirmed rather than implied.
+
+| Client | Local stdio | Local Streamable HTTP | Remote MCP | Auth | Status for this server |
+|---|---|---|---|---|---|
+| Claude Code | yes (`claude mcp add … mcp`) | yes | yes | client account | **Verified 2026-11-25**: registered, health check `✔ Connected`; in-session tool runs need the client's own Anthropic sign-in |
+| Claude Desktop | yes (`claude_desktop_config.json`, command/args) | via config | custom connectors (remote URL) | client account | Config example only — not connection-tested in this project |
+| Cursor | yes (`mcp.json`, stdio) | yes | yes (OAuth) | manual / OAuth | Config example only |
+| VS Code (Copilot) | yes (`.vscode/mcp.json`, top-level `servers`; or portable `.mcp.json`, top-level `mcpServers`) | yes | yes | OAuth / env | Config example only |
+| ChatGPT (web) | **no** | **no** (not directly) | yes — public HTTPS endpoint (SSE / streaming HTTP) as a plugin, or a local server via Secure MCP Tunnel | OAuth / none / mixed | **Not connected.** No tunnel created, no connection made |
+| Google Antigravity | yes (`mcp_config.json`) | — | — | manual | Config example only |
+
+VS Code example (VS Code format, `.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "global-library": {
+      "type": "stdio",
+      "command": "/path/to/.venv/bin/global-library-mcp",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+### ChatGPT and the Plus question — stated honestly
+
+OpenAI's own documents, checked 2026-11-29, do not agree
+with each other about Plus:
+
+- The Help Center article "Connecting custom MCP servers in
+  ChatGPT" documents **full MCP for Business and
+  Enterprise/Edu**, and for **Pro** read/fetch connections
+  only; its FAQ states "Full MCP is only available to
+  Business and Enterprise/Edu users, currently." **Plus is
+  not mentioned in that article.**
+- The developer guide "Add custom MCP server" describes the
+  current Plugins flow (Plugins → + → Add custom MCP server;
+  Developer Mode no longer needs to be switched on first)
+  and gives no per-plan table.
+- Because of that, a custom-MCP route for **ChatGPT Plus is
+  UNCONFIRMED / 未確認** in this guide. Do not rely on a Plus
+  connection working. Independently of plan: ChatGPT cannot
+  register a local stdio server — it needs a public HTTPS
+  remote endpoint or a Secure MCP Tunnel — and this project
+  has **not** created a tunnel or connected ChatGPT (both
+  need separate approval; contract changes / key issuance
+  are out of scope).
+
+Consent and data limits for any external client: the local
+profiles send nothing to the client vendor by themselves —
+the *client* is operated by its vendor, so what you ask the
+client is processed under the vendor's terms. This server's
+external-research profile additionally enforces server-side
+consent, and never exposes the workspace, OCR full text or
+image binaries (docs/b9-external-mcp-readiness.md).
+
+### Sources (checked 2026-11-29)
+
+- OpenAI developer guide, "Add custom MCP server":
+  https://developers.openai.com/api/docs/guides/developer-mode
+- OpenAI Help Center, "Connecting custom MCP servers in ChatGPT":
+  https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+- MCP documentation, "Connect to local MCP servers"
+  (Claude Desktop config, approval model):
+  https://modelcontextprotocol.io/docs/develop/connect-local-servers
+- Anthropic, "Desktop Extensions: one-click MCP installs":
+  https://www.anthropic.com/research/desktop-extensions
+- Cursor documentation, "Model Context Protocol (MCP)":
+  https://cursor.com/docs/mcp
+- VS Code documentation, "Manage and troubleshoot MCP servers":
+  https://code.visualstudio.com/docs/agents/run/manage-mcp-servers
+- VS Code Learn, "Extending agents with MCP servers":
+  https://code.visualstudio.com/learn/agents/2-extending-agents-with-mcp-servers
