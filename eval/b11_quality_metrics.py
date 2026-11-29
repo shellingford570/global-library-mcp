@@ -58,7 +58,30 @@ def extraction_metrics() -> dict:
             elif field == "place":
                 hit = d.get("place") == want
             elif field == "subject":
-                hit = d.get("subject") == want
+                # The extractor stores either the verbatim
+                # surface subject or a lexicon concept id; a
+                # concept id counts as extracting the labelled
+                # subject when the fixture's expected surface
+                # form is one of that concept's labels/variants
+                # (b12 Stage 0: the metric previously compared a
+                # concept id directly to a surface string, which
+                # scored a successful concept extraction as 0).
+                subj = d.get("subject")
+                hit = subj == want
+                if not hit and isinstance(subj, str) \
+                        and subj.startswith("concept:"):
+                    from global_library_mcp import lexicon as _lx
+                    for _e in _lx.load_lexicon()["concepts"]:
+                        if _e["concept_id"] != subj:
+                            continue
+                        _forms = []
+                        for _group in ((_e.get("labels") or {}),
+                                       (_e.get("historical_variants")
+                                        or {})):
+                            for _vals in _group.values():
+                                _forms.extend(_vals)
+                        hit = want in _forms
+                        break
             else:
                 hit = False
             per_field_hits[field] += 1 if hit else 0

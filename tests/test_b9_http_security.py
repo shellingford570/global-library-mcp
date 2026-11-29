@@ -235,16 +235,28 @@ def _raw_initialize(base, token):
 
 
 def test_session_cannot_be_reused_by_another_principal():
+    # b12 Stage 0 (section 5.4d): the tokens are minted ONCE and
+    # the same strings are reused for the whole test. The
+    # binding layer compares the exact Authorization token hash;
+    # re-minting a token for the same user produces a DIFFERENT
+    # string whenever the wall-clock second rolls over between
+    # minting calls (the JWT payload's only varying claim is
+    # exp), so the previous version of this test intermittently
+    # refused the OWNER (403) depending on test timing / suite
+    # load - an order/timing-dependent flake in the test, not
+    # in the binding. Exact-token binding itself is intended.
+    token_a = _token(sub="user-a")
+    token_b = _token(sub="user-b")
     with _running(_config()) as (base, ctx):
         _grant_all(ctx)
         _grant_all(ctx, user="user-b")
-        session_a = _raw_initialize(base, _token(sub="user-a"))
+        session_a = _raw_initialize(base, token_a)
         assert session_a
         with httpx.Client(base_url=base, timeout=10) as client:
             # The owner can use the session.
             own = client.post(
                 MCP_URL_PATH,
-                headers={"Authorization": f"Bearer {_token(sub='user-a')}",
+                headers={"Authorization": f"Bearer {token_a}",
                          "mcp-session-id": session_a,
                          "Accept": "application/json, text/event-stream"},
                 json={"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -255,7 +267,7 @@ def test_session_cannot_be_reused_by_another_principal():
             for method in ("POST", "GET", "DELETE"):
                 stolen = client.request(
                     method, MCP_URL_PATH,
-                    headers={"Authorization": f"Bearer {_token(sub='user-b')}",
+                    headers={"Authorization": f"Bearer {token_b}",
                              "mcp-session-id": session_a,
                              "Accept": "application/json, text/event-stream"},
                     json={"jsonrpc": "2.0", "id": 2, "method": "tools/list",
