@@ -324,16 +324,33 @@ class OnnxNLIBackend(LocalNLIBackend):
                 "backend_kind": self.backend_kind}
 
     def _infer(self, premise: str, hypothesis: str) -> dict[str, float]:
-        import numpy as np
+        # numpy arrives with onnxruntime in a real deployment,
+        # but it is NOT a declared dependency of this package:
+        # the backend must not hard-fail at import time in a
+        # clean install (b12 Stage 6 CI finding). With numpy
+        # present the feeds are int64 arrays as ORT expects;
+        # without it, plain lists are used (only reachable with
+        # injected/fake sessions - a real ORT session cannot
+        # exist without numpy installed alongside it).
+        try:
+            import numpy as np
+        except ImportError:
+            np = None  # type: ignore[assignment]
 
         enc = self._tokenizer.encode(premise, hypothesis)
-        feeds: dict[str, Any] = {
-            "input_ids": np.array([enc.ids], dtype=np.int64),
-            "attention_mask": np.array([enc.attention_mask],
-                                       dtype=np.int64)}
-        if "token_type_ids" in getattr(self, "_input_names", set()):
-            feeds["token_type_ids"] = np.array([enc.type_ids],
-                                               dtype=np.int64)
+        if np is not None:
+            feeds: dict[str, Any] = {
+                "input_ids": np.array([enc.ids], dtype=np.int64),
+                "attention_mask": np.array([enc.attention_mask],
+                                           dtype=np.int64)}
+            if "token_type_ids" in getattr(self, "_input_names", set()):
+                feeds["token_type_ids"] = np.array([enc.type_ids],
+                                                   dtype=np.int64)
+        else:
+            feeds = {"input_ids": [list(enc.ids)],
+                     "attention_mask": [list(enc.attention_mask)]}
+            if "token_type_ids" in getattr(self, "_input_names", set()):
+                feeds["token_type_ids"] = [list(enc.type_ids)]
         try:
             outputs = self._session.run(None, feeds)
         except Exception as exc:
@@ -342,7 +359,8 @@ class OnnxNLIBackend(LocalNLIBackend):
         logits = [float(v) for v in outputs[0][0]]
         if len(logits) != 3:
             raise NLINotAvailable(
-                f"unexpected nli output shape {outputs[0].shape}")
+                "unexpected nli output shape "
+                f"{getattr(outputs[0], 'shape', (1, len(logits)))}")
         probs = _softmax(logits)
         return {NLI_ID2LABEL[i]: round(probs[i], 6) for i in range(3)}
 

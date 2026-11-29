@@ -18,6 +18,23 @@ MCP構成は full 15 / research 14 / external 5 のまま不変。
 テスト `tests/test_b12_stage6.py`（6件）で固定した。
 新規P2は本ラウンドでは必須化していない。
 
+### CIで発見した実欠陥（再現→修正→回帰）
+
+- **未宣言依存 numpy への暗黙依存**: PR #23 の初回CIで
+  `test` ジョブが失敗した（ローカルは全合格）。
+  `OnnxNLIBackend._infer` と Stage 2 テストのフェイク
+  セッションが numpy を無条件に import していたが、numpy
+  は pyproject の宣言依存ではなく、開発venvに偶然存在
+  しただけでクリーンインストールには存在しない。再現:
+  CI（pip install '.[test]' のみ）で Stage 2 の2件が
+  ModuleNotFoundError。修正: `_infer` は numpy がある
+  場合のみ int64 配列でフィードし（実ORT環境では
+  onnxruntime と共に numpy が入る）、ない場合はリストで
+  フィードする。フェイクセッションは numpy 配列ではなく
+  リストを返すよう変更（アサーションは不変）。回帰:
+  numpy の import を遮断した環境でも Stage 2 の10件が
+  全合格することを確認し、CI再実行で確認する。
+
 ### 1. 研究エージェントの実経路接続 — 発見なし
 
 - API（workspace_api の plans ルート: 作成/編集/実行/停止/

@@ -40,8 +40,10 @@ class _FakeSession:
 
     def run(self, _outs, feeds):
         assert set(feeds) == {"input_ids", "attention_mask"}
-        import numpy as np
-        return [np.array([[3.0, 0.0, -1.0]], dtype=np.float32)]
+        # Plain lists, not numpy: numpy is not a declared
+        # dependency and must not be required by these
+        # model-free unit tests (b12 Stage 6 CI finding).
+        return [[[3.0, 0.0, -1.0]]]
 
 
 def _backend(tmp_path):

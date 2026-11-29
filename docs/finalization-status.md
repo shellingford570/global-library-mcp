@@ -126,7 +126,7 @@
 - 最終コミット: （本書のコミットで更新。Stage 6 本体は a8e5768）
 - PR: #23 https://github.com/shellingford570/global-library-mcp/pull/23
 - CI: ブランチCIは push により実行（結果は別途確認）
-- 失敗内容: なし
+- 失敗内容: PR #23 初回CIの test ジョブが未宣言依存 numpy への暗黙依存で失敗 → Stage 6 で修正し再実行（詳細は docs/b12-release-review.md）
 - 次の作業: Phase B（本Stageでは進まない）
 - リリース判定: b12 は Pre-release 可（自己レビューでP0/P1なし、全必須回帰 skip 0 で成功、検索品質はStage 3と同一）。詳細は docs/b12-release-review.md
 - 残存問題: 進捗 2,277ms は Phase B 努力目標 2s を僅かに
